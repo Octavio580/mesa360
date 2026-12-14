@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MESA360 · Menú para todos</title>
+  <meta name="description" content="Prototipo académico de menú QR accesible: letra grande, lectura fácil, alto contraste, lectura en voz alta y llamado al mesero sin hablar.">
+  <meta name="theme-color" content="#1C1A17">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Montserrat:wght@700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <div id="app" aria-live="polite"></div>
+  <div id="aviso" class="aviso" role="status" aria-live="assertive"></div>
+  <noscript><p style="padding:24px">Activa JavaScript para ver el menú.</p></noscript>
+  <script src="datos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
