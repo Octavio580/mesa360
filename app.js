@@ -112,7 +112,7 @@
     const hablandoEste = estado.hablando === p.id;
     const escuchar = `<button class="boton secundario ${facil ? "ancho" : ""}" data-escuchar="${p.id}" aria-pressed="${hablandoEste}">${ic(hablandoEste ? "detener" : "escuchar")}${hablandoEste ? "Detener" : "Escuchar"}</button>`;
     return `<article class="tarjeta ${facil ? "facil" : ""}" aria-label="${p.nombre}, ${dinero(p.precio)}">
-      <div class="foto" aria-hidden="true">${p.foto ? `<img src="${p.foto}" alt="">` : p.emoji}</div>
+      <div class="foto" aria-hidden="true">${p.foto ? `<img src="${p.foto}" alt="" loading="lazy">` : p.emoji}</div>
       <div class="cuerpo">
         ${facil ? `<h2>${p.nombre}</h2><p>${p.facil}</p>` : `<h3>${p.nombre}</h3><p class="secundario">${p.descripcion}</p>`}
         ${etiquetas(p)}
@@ -138,7 +138,7 @@
         <p class="nota">Puedes cambiarlo cuando quieras desde la parte superior del menú.</p>
         <a class="boton ancho" href="#menu">${ic("check")}Ver el menú</a>
         <button class="boton secundario ancho" data-escuchar="intro" aria-pressed="${estado.hablando === "intro"}">${ic(estado.hablando === "intro" ? "detener" : "escuchar")}Escuchar instrucciones</button>
-      </div><p class="pie-legal">Prototipo académico · Datos de demostración</p></main>`,
+      </div><p class="pie-legal">Prototipo académico · Datos de demostración · Fotos referenciales generadas con IA</p></main>`,
 
     menu: () => {
       const visibles = D.platos.filter(p => [...estado.filtros].every(f => D.filtros.find(x => x.id === f).prueba(p)));

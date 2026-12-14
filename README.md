@@ -4,7 +4,7 @@ Prototipo académico (Universidad Técnica de Machala, Herramientas para el dise
 Menú digital por QR que se adapta a quien lo lee: letra grande, lectura fácil, alto contraste,
 lectura en voz alta y llamado al mesero sin hablar.
 
-Los platos, precios y pedidos son datos de demostración.
+Los platos, precios y pedidos son datos de demostración. Las fotos de `fotos/` son imágenes referenciales generadas con IA (Figma AI); conviene reemplazarlas por fotos reales del restaurante.
 
 ## Archivos
 
