@@ -268,7 +268,7 @@
     if (d.quitar) { estado.pedido[d.quitar] = Math.max(0, (estado.pedido[d.quitar] || 0) - 1); guardarPedido(); pintar(); return; }
     if (d.escuchar) {
       let t;
-      if (d.escuchar === "intro") t = `Bienvenido a ${D.restaurante}. Estás en la mesa ${mesa}. Elige cómo ver el menú: Estándar, Letra grande o Lectura fácil. En cada plato hay un botón Escuchar. Con el botón rojo Mesero puedes llamar al personal sin hablar.`;
+      if (d.escuchar === "intro") t = `Bienvenido a ${D.restaurante}. Estás en la mesa ${mesa}. Elige cómo ver el menú: Estándar, Letra grande o Lectura fácil. En cada plato hay un botón Escuchar. Con el botón Mesero puedes llamar al personal sin hablar.`;
       else if (d.escuchar === "cambio") t = `¿Te cambiaste de mesa? Tu pedido está en la mesa ${mesa} y escaneaste la mesa ${mesaNueva}. Si te cambiaste, toca el botón Sí. Tu comida irá a la mesa ${mesaNueva} y no tienes que volver a pedir.`;
       else if (d.escuchar === "resumen") t = "Tu pedido: " + items().map(([id, q]) => `${q} ${plato(id).nombre}`).join(", ") + `. Total: ${dineroVoz(total())}.`;
       else t = textoPlato(plato(d.escuchar));
