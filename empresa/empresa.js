@@ -78,6 +78,12 @@
   elegir(0);
 
   /* Restaurantes, reseñas, planes y ficha */
+  $("lista-reales").innerHTML = E.reales.map(r => `
+    <article class="real">
+      <img src="${esc(r.logo)}" alt="Logo de ${esc(r.nombre)}" width="${r.ancho}" height="${r.alto}" loading="lazy">
+      <div><h3>${esc(r.nombre)}</h3><p>${esc(r.tipo)}</p><p>${esc(r.texto)}</p><p class="estado">${esc(r.estado)}</p></div>
+    </article>`).join("");
+
   $("lista-restaurantes").innerHTML = E.restaurantes.map(r => `
     <article class="restaurante${r.menu ? " con-menu" : ""}">
       <img src="${esc(r.foto)}" alt="" width="640" height="430" loading="lazy">

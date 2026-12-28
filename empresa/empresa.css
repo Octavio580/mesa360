@@ -105,6 +105,13 @@ h1 { font-size: clamp(2.5rem, 1.4rem + 3.7vw, 4.25rem); font-weight: 800; line-h
 .titulo-bloque { margin-bottom: 2.5rem; }
 .aviso-demo { margin-top: .75rem; color: var(--tenue); }
 .tenue { color: var(--tenue); }
+.real { display: grid; grid-template-columns: 1fr 1.2fr; border: 2px solid var(--texto); margin-bottom: 1.5rem; }
+.real img { width: 100%; height: 100%; max-height: 24rem; object-fit: contain; background: #FFF; padding: 1rem; }
+.real > div { padding: clamp(1.5rem, 4vw, 3rem); background: var(--oscuro-fondo); color: var(--oscuro-texto); display: flex; flex-direction: column; justify-content: center; gap: .6rem; }
+.real h3 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.real .estado { color: var(--dorado); font-weight: 700; }
+.subtitulo { margin-top: 4rem; font-size: 1.6rem; }
+.aviso-ficticios { margin-bottom: 2rem; }
 .restaurantes { display: grid; grid-template-columns: 1.7fr 1fr; gap: 2.5rem 2rem; }
 .restaurante img { width: 100%; object-fit: cover; aspect-ratio: 16 / 10; border-radius: 4px; }
 .restaurante h3 { margin-top: 1rem; font-size: 1.35rem; }
@@ -164,7 +171,7 @@ form .boton { justify-self: start; }
 }
 @media (max-width: 1120px) {
   html { scroll-padding-top: 8rem; }
-  .portada-rejilla, .como-rejilla, .nosotros-rejilla, .contacto, .lista-resenas, .restaurantes { grid-template-columns: minmax(0, 1fr); }
+  .portada-rejilla, .como-rejilla, .nosotros-rejilla, .contacto, .lista-resenas, .restaurantes, .real { grid-template-columns: minmax(0, 1fr); }
   .portada-rejilla { padding-block: 1.5rem 3.5rem; gap: 3.5rem; }
   .con-menu { grid-row: auto; }
   .acrilico-figura { max-width: 320px; }
