@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MESA360: menús QR que todos pueden leer</title>
+  <meta name="description" content="MESA360 crea menús por código QR para restaurantes: con letra grande, lectura fácil, voz y llamado al mesero sin hablar. Proyecto académico, Machala, Ecuador.">
+  <meta name="theme-color" content="#D4A24C">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="marca.css">
+  <link rel="stylesheet" href="empresa.css">
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <div class="ancho cabecera-fila">
+      <a class="logo" href="#principal"><svg role="img" aria-label="MESA360"><use href="logo.svg#logo"/></svg></a>
+      <nav aria-label="Secciones">
+        <a href="#como">Cómo funciona</a>
+        <a href="#restaurantes">Restaurantes</a>
+        <a href="#resenas">Reseñas</a>
+        <a href="#planes">Planes</a>
+        <a href="#nosotros">Nosotros</a>
+      </nav>
+      <div class="lectura" role="group" aria-label="Ajustes de lectura">
+        <button type="button" id="btn-letra" aria-pressed="false">Letra grande</button>
+        <button type="button" id="btn-contraste" aria-pressed="false">Alto contraste</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="principal">
+    <section class="portada">
+      <div class="ancho portada-rejilla">
+        <div class="portada-texto">
+          <h1>El menú que todos en la mesa pueden leer</h1>
+          <p class="entrada">Somos MESA360. Ponemos el menú de tu restaurante en un código QR y dejamos que cada cliente elija cómo leerlo, escucharlo o pedir ayuda.</p>
+          <div class="acciones">
+            <a class="boton" href="#contacto">Pedir una demostración</a>
+            <a class="boton boton-linea" href="../?mesa=04">Probar un menú</a>
+          </div>
+        </div>
+
+        <div class="escena">
+          <div class="mesa" id="mesa" role="group" aria-label="Elige a una persona de la mesa para ver cómo lee el menú">
+            <div class="giro" id="giro"></div>
+            <div class="plato-centro" aria-hidden="true"></div>
+          </div>
+          <div class="telefono-zona" aria-live="polite">
+            <div class="telefono" id="telefono"></div>
+            <p class="telefono-pie" id="telefono-pie"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="razon ancho" aria-labelledby="t-razon">
+      <h2 id="t-razon">En Ecuador, 1.009.435 personas viven con una dificultad funcional permanente. También salen a comer.</h2>
+      <dl class="proporciones">
+        <div><dt>9 de cada 100 habitantes tienen 65 años o más</dt><dd style="--n:9"><span class="oculto">9 %</span></dd></div>
+        <div><dt>3 de cada 100 tienen mucha o total dificultad para ver, aun con lentes</dt><dd style="--n:3"><span class="oculto">3 %</span></dd></div>
+        <div><dt>1,6 de cada 100 tienen mucha o total dificultad para oír, aun con audífono</dt><dd style="--n:1.6"><span class="oculto">1,6 %</span></dd></div>
+      </dl>
+      <p class="fuente">Fuente: INEC, Censo 2022. Las dificultades funcionales se midieron en personas de 5 años o más:
+        <a href="https://www.ecuadorencifras.gob.ec/institucional/en-el-ecuador-7-de-cada-100-personas-tienen-dificultad-funcional-para-hacer-alguna-actividad-cotidiana/">nota del 26 de enero de 2024</a>.
+        Edad: <a href="https://www.ecuadorencifras.gob.ec/documentos/web-inec/Censo2022/Boletin_Nacional_Censo2022.html">Panorama sociodemográfico del Ecuador</a>.</p>
+    </section>
+
+    <section class="como" id="como" aria-labelledby="t-como">
+      <div class="ancho como-rejilla">
+        <figure class="acrilico-figura">
+          <div class="acrilico">
+            <p class="acrilico-nombre">Brasa &amp;<br>Marea</p>
+            <p class="acrilico-mesa">Mesa 04</p>
+            <img src="../qr/mesa-04.svg" width="180" height="180" alt="Código QR que abre el menú de la mesa 04">
+            <p class="acrilico-nota">Escanea y elige cómo leer</p>
+            <p class="acrilico-firma">Menú por <svg role="img" aria-label="MESA360"><use href="logo.svg#logo"/></svg></p>
+          </div>
+          <figcaption>El nombre del restaurante va grande. El nuestro, pequeño y al final.</figcaption>
+        </figure>
+        <div>
+          <h2 id="t-como">Tu restaurante sigue siendo el protagonista</h2>
+          <ol class="pasos">
+            <li><h3>Cargamos tu carta</h3><p>Nos pasas platos, precios y fotos. Escribimos una versión corta de cada plato para la lectura fácil y marcamos mariscos, lácteos y gluten con los datos que tú confirmes.</p></li>
+            <li><h3>Ponemos un QR en cada mesa</h3><p>El cliente escanea con la cámara, sin instalar nada. El menú ya sabe en qué mesa está.</p></li>
+            <li><h3>Recibes pedidos y llamados</h3><p>El personal ve en un panel qué pidió cada mesa y quién necesita ayuda, incluso si esa persona no puede hablar.</p></li>
+          </ol>
+          <p><a class="enlace" href="../panel.html">Ver el panel del restaurante</a></p>
+          <p class="nota-panel">En este prototipo, el menú y el panel se conectan solo dentro del mismo navegador.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ancho bloque" id="restaurantes" aria-labelledby="t-rest">
+      <div class="titulo-bloque">
+        <h2 id="t-rest">Restaurantes con MESA360</h2>
+        <p class="aviso-demo">Restaurantes ficticios, creados para demostrar el servicio.</p>
+      </div>
+      <div id="lista-restaurantes" class="restaurantes"></div>
+    </section>
+
+    <section class="resenas" id="resenas" aria-labelledby="t-res">
+      <div class="ancho">
+        <div class="titulo-bloque">
+          <h2 id="t-res">Lo que esperamos que digan</h2>
+          <p class="aviso-demo" id="aviso-resenas">Reseñas de ejemplo. Las reemplazaremos con opiniones de personas que prueben el menú.</p>
+        </div>
+        <div id="lista-resenas" class="lista-resenas"></div>
+      </div>
+    </section>
+
+    <section class="ancho bloque" id="planes" aria-labelledby="t-planes">
+      <div class="titulo-bloque">
+        <h2 id="t-planes">La accesibilidad viene en todos los planes</h2>
+        <p class="aviso-demo">Propuesta de planes. Los precios están por definir.</p>
+      </div>
+      <div class="tabla-zona" tabindex="0" role="region" aria-labelledby="t-planes">
+        <table>
+          <thead><tr><th scope="col"><span class="oculto">Qué incluye</span></th><th scope="col">Básico</th><th scope="col">Profesional</th><th scope="col">Premium</th></tr></thead>
+          <tbody id="tabla-planes"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="nosotros" id="nosotros" aria-labelledby="t-nos">
+      <div class="ancho nosotros-rejilla">
+        <h2 id="t-nos">Nacimos en Machala para que nadie dependa de otro al pedir su comida</h2>
+        <div>
+          <p>Un menú en letra pequeña deja fuera a quien olvidó los lentes, a quien no ve bien y a quien todavía aprende a leer. Un mesero que solo atiende de palabra deja fuera a quien no oye. Diseñamos para esas personas primero, y el resultado le sirve a toda la mesa.</p>
+          <dl class="ficha" id="ficha"></dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="ancho bloque contacto" id="contacto" aria-labelledby="t-con">
+      <div>
+        <h2 id="t-con">Pide una demostración para tu restaurante</h2>
+        <p>Cuéntanos lo básico y armamos el mensaje por ti.</p>
+        <ul class="canales" id="canales"></ul>
+      </div>
+      <form id="formulario" novalidate>
+        <label for="f-rest">Nombre del restaurante</label>
+        <input id="f-rest" name="restaurante" autocomplete="organization" required aria-describedby="e-rest">
+        <p class="error" id="e-rest" hidden>Escribe el nombre del restaurante.</p>
+        <label for="f-nom">Tu nombre</label>
+        <input id="f-nom" name="nombre" autocomplete="name" required aria-describedby="e-nom">
+        <p class="error" id="e-nom" hidden>Escribe tu nombre.</p>
+        <label for="f-mesas">Cantidad de mesas</label>
+        <input id="f-mesas" name="mesas" type="number" inputmode="numeric" min="1" max="500" required aria-describedby="e-mesas">
+        <p class="error" id="e-mesas" hidden>Escribe un número de mesas entre 1 y 500.</p>
+        <button class="boton" type="submit">Preparar mensaje</button>
+        <div id="resultado" class="resultado" role="status"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="ancho">
+      <div class="logo"><svg role="img" aria-label="MESA360"><use href="logo.svg#logo"/></svg></div>
+      <p>Tu mesa, tu experiencia. Para todos.</p>
+      <p class="pie-nota">Proyecto académico de la Universidad Técnica de Machala, Herramientas para el diseño gráfico, Grupo 1, 2026-2. MESA360 no es una empresa registrada. Los restaurantes, las reseñas y los planes son de demostración, y las fotos de platos fueron generadas con IA.</p>
+    </div>
+  </footer>
+
+  <noscript><p class="ancho">Activa JavaScript para ver los restaurantes, las reseñas y los planes.</p></noscript>
+  <script src="datos-empresa.js"></script>
+  <script src="empresa.js"></script>
+</body>
+</html>
