@@ -1,26 +1,26 @@
 /* MESA360 · Tokens equivalentes a las variables de Figma */
 :root {
   /* Primitivos */
-  --bractea-950: #2A0728; --bractea-900: #3A0A37; --bractea-700: #4B0F45; --bractea-400: #74456E;
-  --petalo-50: #FFF1F6; --petalo-100: #FBDDE9; --petalo-300: #F0BFD3;
-  --fucsia-600: #C2125B; --coral-500: #FF6A3D; --maduro-400: #FFC93C;
+  --negro-900: #0E0D0B; --negro-700: #2B2824; --gris-600: #5E5850;
+  --dorado-400: #E0B040; --dorado-700: #8A6412;
+  --humo: #FAFAF9; --humo-200: #EDECEA; --linea: #DCDAD6; --marfil: #DAD7D1;
   --blanco: #FFFFFF; --negro: #000000;
   --verde-600: #1E7A46; --verde-300: #7FE0A6;
 
   /* Tema · Estándar */
-  --color-bg-pagina: var(--petalo-50);
+  --color-bg-pagina: var(--humo);
   --color-bg-superficie: var(--blanco);
-  --color-bg-suave: var(--petalo-100);
-  --color-texto-principal: var(--bractea-700);
-  --color-texto-secundario: var(--bractea-400);
-  --color-texto-acento: var(--fucsia-600);
-  --color-accion-fondo: var(--fucsia-600);
+  --color-bg-suave: var(--humo-200);
+  --color-texto-principal: var(--negro-900);
+  --color-texto-secundario: var(--gris-600);
+  --color-texto-acento: var(--dorado-700);
+  --color-accion-fondo: var(--negro-900);
   --color-accion-texto: var(--blanco);
-  --color-acento-fondo: var(--maduro-400);
-  --color-alerta-fondo: var(--maduro-400);
-  --color-alerta-texto: var(--bractea-700);
+  --color-acento-fondo: var(--dorado-400);
+  --color-alerta-fondo: var(--dorado-400);
+  --color-alerta-texto: var(--negro-900);
   --color-exito: var(--verde-600);
-  --color-borde: var(--petalo-300);
+  --color-borde: var(--linea);
 
   /* Lectura · Estándar */
   --texto-h1: 28px; --texto-h2: 22px; --texto-h3: 18px; --texto-cuerpo: 16px; --texto-nota: 14px;
@@ -34,14 +34,14 @@
 }
 [data-tema="contraste"] {
   --color-bg-pagina: var(--negro);
-  --color-bg-superficie: var(--bractea-950);
-  --color-bg-suave: var(--bractea-700);
+  --color-bg-superficie: var(--negro-900);
+  --color-bg-suave: var(--negro-700);
   --color-texto-principal: var(--blanco);
-  --color-texto-secundario: var(--petalo-100);
-  --color-texto-acento: var(--maduro-400);
-  --color-accion-fondo: var(--maduro-400);
+  --color-texto-secundario: var(--marfil);
+  --color-texto-acento: var(--dorado-400);
+  --color-accion-fondo: var(--dorado-400);
   --color-accion-texto: var(--negro);
-  --color-alerta-fondo: var(--petalo-300);
+  --color-alerta-fondo: var(--dorado-400);
   --color-alerta-texto: var(--negro);
   --color-exito: var(--verde-300);
   --color-borde: var(--blanco);
@@ -79,9 +79,18 @@ p { margin: 0; }
 .acento { color: var(--color-texto-acento); }
 /* Logo: el texto MESA360 queda para lectores de pantalla y se dibuja el SVG */
 .marca, div.marca-grande { display: block; overflow: hidden; text-indent: -999px; white-space: nowrap; background: var(--logo) left center / contain no-repeat; }
-.marca { width: 97px; height: 25px; margin-bottom: 4px; }
-div.marca-grande { width: 186px; height: 48px; margin: 0 auto; }
-.marca-grande ~ .caja h3 { font-size: var(--texto-h1); }
+.marca { width: 88px; height: 25px; margin-top: 4px; order: 9; }
+div.marca-grande { width: 168px; height: 48px; margin: 0 auto; }
+
+/* Franjas negras: el restaurante es el protagonista y MESA360 firma en pequeño */
+.barra-superior, .marca-grande ~ .caja {
+  --color-bg-superficie: var(--negro-900); --color-texto-principal: var(--blanco); --color-texto-secundario: var(--marfil);
+  --color-texto-acento: var(--dorado-400); --logo: url("marca/logo-fondo-oscuro.svg");
+  color: var(--color-texto-principal); border-color: var(--dorado-400);
+}
+.barra-superior h3 { font-size: var(--texto-h2); line-height: 1.15; }
+.marca-grande ~ .caja { padding: var(--espacio-lg); }
+.marca-grande ~ .caja h3 { font-size: calc(var(--texto-h1) * 1.2); line-height: 1.15; }
 .marca-grande ~ h1 { font-size: var(--texto-h2); }
 h1.marca-grande { display: flex; align-items: center; gap: var(--espacio-sm); color: var(--color-texto-principal); }
 h1.marca-grande::before { content: ""; width: 48px; height: 48px; flex: none; background: url("marca/simbolo.svg") center / contain no-repeat; }
@@ -105,7 +114,7 @@ h1.marca-grande::before { content: ""; width: 48px; height: 48px; flex: none; ba
 /* Barra superior */
 .barra-superior {
   position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-md);
-  padding: var(--espacio-md); background: var(--color-bg-superficie); border-bottom: 1px solid var(--color-borde);
+  padding: var(--espacio-md); background: var(--color-bg-superficie); border-bottom: 2px solid var(--dorado-400);
 }
 .barra-superior .titulo { display: flex; flex-direction: column; min-width: 0; }
 

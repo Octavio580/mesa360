@@ -8,11 +8,11 @@ model-viewer {
 /* Números sobre los ingredientes */
 .punto {
   width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--blanco); padding: 0; cursor: pointer;
-  background: var(--bractea-700); color: var(--blanco); font-family: var(--fuente-titulo); font-weight: 700; font-size: 16px;
+  background: var(--negro-900); color: var(--blanco); font-family: var(--fuente-titulo); font-weight: 700; font-size: 16px;
   position: relative; transition: opacity .2s;
 }
 .punto::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; } /* zona táctil */
-.punto[aria-pressed="true"] { background: var(--maduro-400); color: var(--negro); border-color: var(--negro); }
+.punto[aria-pressed="true"] { background: var(--dorado-400); color: var(--negro); border-color: var(--negro); }
 .punto:not([data-visible]) { opacity: .35; }
 
 /* Texto que acompaña a la cámara: solo existe dentro de la realidad aumentada */
@@ -20,7 +20,7 @@ model-viewer {
 model-viewer[ar-status="session-started"] .guia-ra,
 model-viewer[ar-status="object-placed"] .guia-ra {
   display: block; position: absolute; left: 16px; right: 16px; bottom: 32px; padding: 16px;
-  background: var(--bractea-700); color: var(--blanco); border-radius: var(--radio-md); text-align: center;
+  background: var(--negro-900); color: var(--blanco); border-radius: var(--radio-md); text-align: center;
 }
 model-viewer[ar-status="session-started"] .punto { display: none; }
 

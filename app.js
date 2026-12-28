@@ -132,7 +132,7 @@
     bienvenida: () => `
       <main id="principal" class="pantalla"><div class="contenido centrado">
         <div class="marca-grande">MESA360</div>
-        <p class="acento">Tu mesa, tu experiencia. Para todos.</p>
+        <p class="acento">Menús digitales inteligentes.</p>
         <div class="caja" style="text-align:left"><h3>Bienvenido a ${D.restaurante}</h3><p class="secundario">Estás en la Mesa ${mesa}</p></div>
         <h1>¿Cómo prefieres ver el menú?</h1>
         ${selector()}
