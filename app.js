@@ -22,6 +22,7 @@
     pedido: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
     picante: '<path d="M15 7c-4 1-6 5-7 9-.5 2-2 3-4 3 6 1 12-2 13-8 .4-2-.4-3.4-2-4z"/><path d="M15 7c0-2 1-3 3-4"/>',
     vegetariano: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l8-8"/>',
+    ra: '<path d="M12 7l5 2.8v5.4L12 18l-5-2.8V9.8z"/><path d="M7 9.8l5 2.7 5-2.7M12 12.5V18"/><path d="M3 7V4a1 1 0 0 1 1-1h3M17 3h3a1 1 0 0 1 1 1v3M21 17v3a1 1 0 0 1-1 1h-3M7 21H4a1 1 0 0 1-1-1v-3"/>',
     contraste: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'
   };
   const ic = n => `<svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG[n]}</svg>`;
@@ -116,6 +117,7 @@
       <div class="cuerpo">
         ${facil ? `<h2>${p.nombre}</h2><p>${p.facil}</p>` : `<h3>${p.nombre}</h3><p class="secundario">${p.descripcion}</p>`}
         ${etiquetas(p)}
+        ${p.ra ? `<a class="boton secundario ancho" href="plato-ra.html?plato=${p.id}&mesa=${mesa}">${ic("ra")}Ver en mi mesa</a>` : ""}
         <div class="pie"><span class="precio">${dinero(p.precio)}</span>${escuchar}${control(p)}</div>
       </div></article>`;
   };

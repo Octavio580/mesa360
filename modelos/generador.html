@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MESA360 · Generador del modelo 3D del encebollado</title>
+<!-- Dibuja el plato por código y lo descarga como GLB. Medidas en metros: 0.10 = 10 cm. -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.180.0/examples/jsm/",
+  "three-mesh-bvh": "https://unpkg.com/three-mesh-bvh@0.9.0/build/index.module.js"
+} }
+</script>
+</head>
+<body style="font-family:system-ui;padding:24px">
+<h1>Encebollado en 3D</h1>
+<p id="estado">Generando…</p>
+<script type="module">
+import * as THREE from "three";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
+import { MeshBVH } from "three-mesh-bvh";
+
+/* ---------- Utilidades ---------- */
+let semilla = 360; // misma semilla = mismo plato
+const azar = () => { semilla = (semilla + 0x6D2B79F5) | 0; let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const entre = (a, b) => a + azar() * (b - a);
+const perlin = new ImprovedNoise();
+const ruido = (x, y, z) => perlin.noise(x, y, z);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const TAU = Math.PI * 2;
+
+function lienzo(w, h, dibujar) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  dibujar(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.userData.mimeType = "image/jpeg"; // GLB más liviano
+  return t;
+}
+function motas(g, w, h, n, colores, r0, r1, alfa = 1) {
+  for (let i = 0; i < n; i++) {
+    g.globalAlpha = alfa * entre(0.4, 1); g.fillStyle = colores[Math.floor(azar() * colores.length)];
+    g.beginPath(); g.ellipse(azar() * w, azar() * h, entre(r0, r1), entre(r0, r1), azar() * TAU, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+function fibras(g, w, h, n, colores, alfa, grosor) {
+  for (let i = 0; i < n; i++) {
+    const y = azar() * h, x = azar() * w, l = entre(0.1, 0.5) * w;
+    g.globalAlpha = alfa * azar(); g.strokeStyle = colores[Math.floor(azar() * colores.length)]; g.lineWidth = entre(0.5, grosor);
+    g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + l / 3, y + entre(-5, 5), x + l * 2 / 3, y + entre(-5, 5), x + l, y + entre(-4, 4)); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+
+// Normales suaves aunque haya vértices repetidos en las costuras
+function suavizar(geo) {
+  const p = geo.attributes.position, idx = geo.index.array, mapa = new Map(), id = new Uint32Array(p.count), sumas = [];
+  for (let i = 0; i < p.count; i++) {
+    const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 1e6)).join();
+    if (!mapa.has(k)) { mapa.set(k, sumas.length); sumas.push(V(0, 0, 0)); }
+    id[i] = mapa.get(k);
+  }
+  const a = V(), b = V(), c = V();
+  for (let i = 0; i < idx.length; i += 3) {
+    a.fromBufferAttribute(p, idx[i]); b.fromBufferAttribute(p, idx[i + 1]); c.fromBufferAttribute(p, idx[i + 2]);
+    b.sub(a); c.sub(a); b.cross(c);
+    for (let k = 0; k < 3; k++) sumas[id[idx[i + k]]].add(b);
+  }
+  sumas.forEach(s => s.normalize());
+  const n = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) sumas[id[i]].toArray(n, i * 3);
+  geo.setAttribute("normal", new THREE.BufferAttribute(n, 3));
+  return geo;
+}
+const colocar = (geo, pos, rot, esc = 1) => geo.applyMatrix4(new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromEuler(rot), V(esc, esc, esc)));
+
+/* ---------- Piezas ---------- */
+function torno(perfil, seg) { return suavizar(new THREE.LatheGeometry(perfil.map(([x, y]) => new THREE.Vector2(x, y)), seg)); }
+
+function trozo(w, h, d, { rugoso, laminas = 0, redondez = 5 }) {
+  const g = new THREE.BoxGeometry(2, 2, 2, 8, 8, 8), p = g.attributes.position, s = azar() * 100;
+  const dir = V(entre(-0.4, 0.4), 1, entre(-0.4, 0.4)).normalize(), v = V();
+  const corte = [entre(-0.22, 0.22), entre(-0.22, 0.22), entre(-0.2, 0.2)];
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const n = (Math.abs(v.x) ** redondez + Math.abs(v.y) ** redondez + Math.abs(v.z) ** redondez) ** (1 / redondez);
+    v.divideScalar(n);
+    let f = 1 + rugoso * (ruido(v.x * 1.3 + s, v.y * 1.3, v.z * 1.3) + 0.5 * ruido(v.x * 3.2, v.y * 3.2 + s, v.z * 3.2));
+    if (laminas) { const q = (v.dot(dir) * 2.6 + 0.35 * ruido(v.x * 2, v.y * 2, v.z * 2 + s)) % 1; f -= laminas * Math.abs(q); }
+    v.multiplyScalar(f);
+    p.setXYZ(i, v.x * w / 2 * (1 + corte[0] * v.y), v.y * h / 2 * (1 + corte[1] * v.x), v.z * d / 2 * (1 + corte[2] * v.x));
+  }
+  return suavizar(g);
+}
+
+// Tira de cebolla: arco de sección plana con puntas finas
+function tira(radio, arco, alto, grosor) {
+  const L = 20, S = 8, pos = [], uv = [], idx = [], s = azar() * 50;
+  for (let i = 0; i <= L; i++) {
+    const t = i / L, a = (t - 0.5) * arco, punta = Math.min(1, Math.sin(Math.PI * t) * 2.4) * 0.93 + 0.07;
+    const r = radio * (1 + 0.22 * ruido(t * 2.5, s, 0)), y = radio * 0.5 * ruido(t * 2.2, s, 7);
+    for (let j = 0; j <= S; j++) {
+      const b = j / S * TAU, dr = Math.cos(b) * grosor * punta, dy = Math.sin(b) * alto * punta;
+      pos.push(Math.cos(a) * (r + dr), y + dy, Math.sin(a) * (r + dr)); uv.push(t, j / S);
+      if (i < L && j < S) { const k = i * (S + 1) + j; idx.push(k, k + 1, k + S + 1, k + 1, k + S + 2, k + S + 1); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  return suavizar(g);
+}
+
+// Hoja de cilantro: cinco lóbulos dentados, con cara superior e inferior
+function hoja(tam) {
+  const N = 40, R = 4, pos = [], uv = [], idx = [], dobla = entre(0.15, 0.55), giro = entre(-0.3, 0.3);
+  for (let cara = 0; cara < 2; cara++) {
+    const base = pos.length / 3;
+    for (let r = 0; r <= R; r++) for (let i = 0; i <= N; i++) {
+      const a = i / N * TAU, q = r / R;
+      const borde = (0.62 + 0.38 * Math.abs(Math.cos(a * 2.5))) * (1 + 0.1 * Math.cos(a * 15)) * (1 - 0.35 * Math.exp(-((a - Math.PI) ** 2) * 3));
+      const x = Math.cos(a) * borde * q, z = Math.sin(a) * borde * q;
+      const y = dobla * z * z - 0.25 * x * x + giro * x * z + 0.05 * Math.cos(a * 5) * q - cara * 0.03;
+      pos.push(x * tam, y * tam, z * tam); uv.push(0.5 + x * 0.48, 0.5 + z * 0.48);
+      if (r < R && i < N) { const k = base + r * (N + 1) + i, m = k + N + 1; cara ? idx.push(k, m, k + 1, k + 1, m, m + 1) : idx.push(k, k + 1, m, k + 1, m + 1, m); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  return suavizar(g);
+}
+
+// Disco cerrado: sirve para chifles (ondulado) y la cara del limón
+function disco(radio, grosor, onda, N = 36, R = 6) {
+  const pos = [], uv = [], idx = [], s = azar() * 40, dobla = onda * entre(-1, 1);
+  const alto = (x, z) => onda * 0.35 * radio * ruido(x * 1.4 + s, z * 1.4, 0) + dobla * 0.45 * radio * x * x;
+  const anillos = [];
+  for (let r = 0; r <= R; r++) anillos.push([r / R * 0.96, 1]);
+  anillos.push([1, 0]);
+  for (let r = R; r >= 0; r--) anillos.push([r / R * 0.96, -1]);
+  anillos.forEach(([q, lado], r) => {
+    for (let i = 0; i <= N; i++) {
+      const a = i / N * TAU, b = 1 + 0.05 * onda * ruido(Math.cos(a) * 1.5 + s, Math.sin(a) * 1.5, 3) * 3;
+      const x = Math.cos(a) * q * b, z = Math.sin(a) * q * b;
+      pos.push(x * radio, alto(x, z) + lado * grosor / 2, z * radio); uv.push(0.5 + x * 0.49, 0.5 + z * 0.49);
+      if (r < anillos.length - 1 && i < N) { const k = r * (N + 1) + i, m = k + N + 1; idx.push(k, k + 1, m, k + 1, m + 1, m); }
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  return suavizar(g);
+}
+
+/* ---------- Materiales ---------- */
+const mat = (nombre, map, roughness) => new THREE.MeshStandardMaterial({ name: nombre, map, roughness, metalness: 0, vertexColors: true });
+const ceramica = mat("Cerámica", lienzo(1024, 512, (g, w, h) => {
+  g.fillStyle = "#EFE8DB"; g.fillRect(0, 0, w, h);
+  motas(g, w, h, 60, ["#E4DAC8", "#F6F1E7"], 20, 70, 0.35);
+  motas(g, w, h, 900, ["#8A6B4A", "#B59B7A", "#6D5138"], 0.4, 1.5, 0.6);
+  const b = g.createLinearGradient(0, h * 0.40, 0, h * 0.5); // filo tostado del borde
+  b.addColorStop(0, "rgba(140,92,52,0)"); b.addColorStop(0.45, "rgba(140,92,52,.85)"); b.addColorStop(0.6, "rgba(140,92,52,.85)"); b.addColorStop(1, "rgba(140,92,52,0)");
+  g.fillStyle = b; g.fillRect(0, h * 0.40, w, h * 0.1);
+}), 0.32);
+const caldoM = mat("Caldo", lienzo(1024, 1024, (g, w, h) => {
+  const r = g.createRadialGradient(w / 2, h / 2, w * 0.1, w / 2, h / 2, w * 0.5);
+  r.addColorStop(0, "#B8691C"); r.addColorStop(0.75, "#C67C24"); r.addColorStop(1, "#D79A42");
+  g.fillStyle = r; g.fillRect(0, 0, w, h);
+  motas(g, w, h, 160, ["#A85A14", "#D8923A", "#C06F1E"], 14, 60, 0.16);
+  motas(g, w, h, 420, ["#E9A73E", "#F0B95A"], 2, 9, 0.45); // gotas de aceite
+  motas(g, w, h, 500, ["#8C3F12", "#B4481C"], 0.8, 2.4, 0.6);
+  motas(g, w, h, 150, ["#4E7A2A", "#3F6A22"], 1.5, 4.5, 0.9);
+}), 0.62);
+const yucaM = mat("Yuca", lienzo(256, 256, (g, w, h) => {
+  g.fillStyle = "#EFDDA6"; g.fillRect(0, 0, w, h);
+  motas(g, w, h, 40, ["#F4E6B4", "#DFC272"], 10, 34, 0.35); fibras(g, w, h, 220, ["#FFF4CF", "#CDA955"], 0.55, 1.8);
+}), 0.5);
+const atunM = mat("Albacora", lienzo(256, 256, (g, w, h) => {
+  g.fillStyle = "#A9775A"; g.fillRect(0, 0, w, h);
+  motas(g, w, h, 40, ["#8A5A42", "#C4957A"], 10, 40, 0.4); fibras(g, w, h, 520, ["#D9B097", "#70442F", "#C89A80"], 0.75, 2.4);
+}), 0.52);
+const cebollaM = mat("Cebolla encurtida", lienzo(256, 64, (g, w, h) => {
+  const l = g.createLinearGradient(0, 0, 0, h);
+  [["0", "#E98BB0"], ["0.2", "#C9306F"], ["0.32", "#D9528A"], ["0.55", "#FBDDE8"], ["0.75", "#D9487F"], ["1", "#E98BB0"]].forEach(([p, c]) => l.addColorStop(+p, c));
+  g.fillStyle = l; g.fillRect(0, 0, w, h); fibras(g, w, h, 60, ["#FBE0EA", "#B02560"], 0.5, 1.5);
+}), 0.28);
+const cilantroM = mat("Cilantro", lienzo(256, 256, (g, w, h) => {
+  const r = g.createRadialGradient(w / 2, h / 2, 5, w / 2, h / 2, w / 2);
+  r.addColorStop(0, "#5E9A34"); r.addColorStop(1, "#2F6B1E"); g.fillStyle = r; g.fillRect(0, 0, w, h);
+  g.strokeStyle = "#9CC56A"; g.globalAlpha = 0.7;
+  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2, h / 2); g.lineTo(w / 2 + Math.cos(a) * w * 0.45, h / 2 + Math.sin(a) * h * 0.45); g.stroke(); }
+}), 0.55);
+const chifleM = mat("Chifles", lienzo(512, 512, (g, w, h) => {
+  const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.49);
+  r.addColorStop(0, "#E0A02E"); r.addColorStop(0.25, "#F0BE4A"); r.addColorStop(0.85, "#EDB53C"); r.addColorStop(0.95, "#C67E1E"); r.addColorStop(1, "#8F5212");
+  g.fillStyle = r; g.fillRect(0, 0, w, h);
+  motas(g, w, h, 260, ["#F8D573", "#D08F28"], 3, 15, 0.3);
+  for (let i = 0; i < 36; i++) { // rayado radial y semillas del verde
+    const a = i / 36 * TAU; g.globalAlpha = 0.3; g.strokeStyle = "#B87418"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * 50, h / 2 + Math.sin(a) * 50); g.lineTo(w / 2 + Math.cos(a) * entre(120, 200), h / 2 + Math.sin(a) * entre(120, 200)); g.stroke();
+  }
+  g.globalAlpha = 0.9; g.fillStyle = "#6B3A0C";
+  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + entre(-0.2, 0.2), q = entre(30, 62); g.beginPath(); g.ellipse(w / 2 + Math.cos(a) * q, h / 2 + Math.sin(a) * q, 11, 4.5, a, 0, TAU); g.fill(); }
+}), 0.55);
+const limonCaraM = mat("Limón pulpa", lienzo(512, 512, (g, w, h) => {
+  g.fillStyle = "#5C9427"; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#EEF3C4"; g.beginPath(); g.arc(w / 2, h / 2, w * 0.455, 0, TAU); g.fill();
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * TAU, m = TAU / 20 - 0.045; g.fillStyle = i % 2 ? "#C3DB62" : "#B7D354";
+    g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * 26, h / 2 + Math.sin(a) * 26); g.arc(w / 2, h / 2, w * 0.41, a - m, a + m); g.closePath(); g.fill();
+    g.strokeStyle = "#E4F0A8"; g.lineWidth = 1.5; g.globalAlpha = 0.6;
+    for (let k = 0; k < 9; k++) { const b = a + entre(-m, m) * 0.8; g.beginPath(); g.moveTo(w / 2 + Math.cos(b) * entre(60, 120), h / 2 + Math.sin(b) * entre(60, 120)); g.lineTo(w / 2 + Math.cos(b) * entre(130, 200), h / 2 + Math.sin(b) * entre(130, 200)); g.stroke(); }
+    g.globalAlpha = 1;
+  }
+}), 0.22);
+const limonCascaraM = mat("Limón cáscara", lienzo(256, 256, (g, w, h) => {
+  g.fillStyle = "#5C9427"; g.fillRect(0, 0, w, h); motas(g, w, h, 900, ["#4C8020", "#78AE3C"], 1, 3, 0.6);
+}), 0.4);
+
+/* ---------- Armado ---------- */
+const NIVEL = 0.051, grupos = [];
+const agregar = (nombre, material, geos) => {
+  const geo = geos.length > 1 ? mergeGeometries(geos) : geos[0];
+  const m = new THREE.Mesh(geo, material); m.name = nombre; grupos.push(m); return m;
+};
+const perfilPlato = (R, H) => {
+  const f = [[0, .06], [.42, .06], [.43, 0], [.485, 0], [.50, .09], [.60, .15], [.72, .26], [.83, .42], [.91, .60], [.96, .78], [.99, .95], [1, .985], [.992, 1], [.972, 1], [.96, .985], [.945, .92], [.915, .78], [.865, .60], [.785, .43], [.68, .31], [.54, .22], [.36, .17], [.18, .155], [0, .15]];
+  return f.map(([x, y]) => [x * R, y * H]);
+};
+agregar("Plato hondo", ceramica, [torno(perfilPlato(0.1, 0.068), 96)]);
+
+// Caldo: superficie con ondulación mínima para que brille
+{
+  const R = 26, N = 84, pos = [], uv = [], idx = [];
+  for (let r = 0; r <= R; r++) for (let i = 0; i <= N; i++) {
+    const a = i / N * TAU, q = r / R * 0.0905, x = Math.cos(a) * q, z = Math.sin(a) * q;
+    pos.push(x, NIVEL + 0.0003 * ruido(x * 90, z * 90, 1) + (r === R ? 0.0008 : 0), z); uv.push(0.5 + x / 0.182, 0.5 + z / 0.182);
+    if (r < R && i < N) { const k = r * (N + 1) + i, m = k + N + 1; idx.push(k, k + 1, m, k + 1, m + 1, m); }
+  }
+  const c = new THREE.BufferGeometry();
+  c.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); c.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); c.setIndex(idx);
+  agregar("Caldo", caldoM, [suavizar(c)]);
+}
+
+// Yuca y albacora repartidas sin encimarse, con un montículo al centro
+const yucas = [], atunes = [], puestos = [];
+for (let i = 0; i < 4000 && puestos.length < 21; i++) {
+  const r = 0.074 * Math.sqrt(azar()), a = azar() * TAU, p = [Math.cos(a) * r, Math.sin(a) * r];
+  if (puestos.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.0265)) puestos.push(p);
+}
+puestos.forEach(([x, z], i) => {
+  const centro = Math.max(0, 1 - Math.hypot(x, z) / 0.045), y = NIVEL - 0.0035 + centro * 0.010 + entre(-0.0015, 0.0015);
+  const rot = new THREE.Euler(entre(-0.35, 0.35), azar() * TAU, entre(-0.35, 0.35));
+  if (i % 2) yucas.push(colocar(trozo(entre(.026, .034), entre(.015, .019), entre(.017, .021), { rugoso: 0.13, redondez: 6 }), V(x, y, z), rot));
+  else atunes.push(colocar(trozo(entre(.025, .031), entre(.017, .022), entre(.020, .025), { rugoso: 0.3, laminas: 0.13, redondez: 4 }), V(x, y, z), rot));
+});
+agregar("Yuca", yucaM, yucas);
+agregar("Albacora", atunM, atunes);
+
+const cebollas = [];
+for (let i = 0; i < 92; i++) {
+  const r = 0.023 * Math.sqrt(azar()), a = azar() * TAU, k = 1 - (r / 0.032) ** 2;
+  const y = 0.0595 + k * entre(0.002, 0.0175);
+  cebollas.push(colocar(tira(entre(0.009, 0.018), entre(1.2, 2.9), entre(0.0015, 0.0026), entre(0.0005, 0.0008)), V(Math.cos(a) * r, y, Math.sin(a) * r), new THREE.Euler(entre(-0.55, 0.55), azar() * TAU, entre(-0.55, 0.55))));
+}
+agregar("Cebolla encurtida", cebollaM, cebollas);
+
+// Las hojas caen sobre lo que haya debajo
+const rayo = new THREE.Raycaster(), hojas = [];
+const altura = (x, z, objetos) => { rayo.set(V(x, 0.3, z), V(0, -1, 0)); const h = rayo.intersectObjects(objetos)[0]; return h ? h.point.y : 0; };
+const bajoHojas = grupos.slice();
+for (let i = 0; i < 60; i++) {
+  const r = i < 12 ? entre(0, 0.022) : entre(0.022, 0.082), a = azar() * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r;
+  hojas.push(colocar(hoja(i < 12 ? entre(.0045, .007) : entre(.0025, .0055)), V(x, altura(x, z, bajoHojas) + 0.0016, z), new THREE.Euler(entre(-0.3, 0.3), azar() * TAU, entre(-0.3, 0.3))));
+}
+agregar("Cilantro", cilantroM, hojas);
+
+// Platito de chifles con medio limón
+const LADO = V(0.158, 0, 0.03);
+agregar("Platito", ceramica, [torno(perfilPlato(0.054, 0.03), 72).translate(LADO.x, 0, LADO.z)]);
+const chifles = [];
+for (let i = 0; i < 17; i++) {
+  const a = i * 2.4, r = i < 7 ? 0.024 : i < 13 ? 0.018 : 0.008, y = 0.012 + i * 0.00185;
+  const inclina = i < 13 ? 0.42 : 0.2;
+  const x = LADO.x + Math.cos(a) * r - 0.006, z = LADO.z + Math.sin(a) * r - 0.005;
+  chifles.push(colocar(disco(entre(.0155, .0195), 0.0011, 0.6), V(x, y, z), new THREE.Euler(-Math.sin(a) * inclina, azar() * TAU, Math.cos(a) * inclina, "XZY")));
+}
+agregar("Chifles", chifleM, chifles);
+{
+  const R = 0.0195, pos = V(LADO.x + 0.025, 0.037, LADO.z + 0.022), rot = new THREE.Euler(0.42, 0.3, -0.38);
+  const media = suavizar(new THREE.SphereGeometry(R, 48, 20, 0, TAU, Math.PI / 2, Math.PI / 2));
+  agregar("Limón cáscara", limonCascaraM, [colocar(media, pos, rot)]);
+  agregar("Limón pulpa", limonCaraM, [colocar(disco(R * 1.0, 0.0008, 0), pos, rot)]);
+}
+
+/* ---------- Sombras de contacto horneadas por vértice ---------- */
+const soloPos = grupos.map(m => { const g = new THREE.BufferGeometry(); g.setAttribute("position", m.geometry.attributes.position); g.setIndex(m.geometry.index); return g; });
+const bvh = new MeshBVH(mergeGeometries(soloPos)), rayoAO = new THREE.Ray(), RAYOS = 40, ALCANCE = 0.045;
+let vertices = 0, triangulos = 0;
+for (const m of grupos) {
+  const p = m.geometry.attributes.position, n = m.geometry.attributes.normal, col = new Uint8Array(p.count * 4), N = V(), P = V(), D = V();
+  vertices += p.count; triangulos += m.geometry.index.count / 3;
+  for (let i = 0; i < p.count; i++) {
+    N.fromBufferAttribute(n, i); P.fromBufferAttribute(p, i).addScaledVector(N, 0.0004);
+    let tapado = 0;
+    for (let k = 0; k < RAYOS; k++) {
+      const z = 2 * azar() - 1, a = azar() * TAU, s = Math.sqrt(1 - z * z);
+      D.set(s * Math.cos(a), s * Math.sin(a), z).add(N).normalize();
+      rayoAO.origin.copy(P); rayoAO.direction.copy(D);
+      const h = bvh.raycastFirst(rayoAO, THREE.DoubleSide, 0, ALCANCE);
+      if (h) tapado += 1 - (h.distance / ALCANCE) * 0.7;
+    }
+    const luz = Math.round(255 * (0.34 + 0.66 * (1 - tapado / RAYOS) ** 1.15));
+    col.set([luz, luz, luz, 255], i * 4);
+  }
+  m.geometry.setAttribute("color", new THREE.BufferAttribute(col, 4, true));
+}
+
+/* ---------- Exportar ---------- */
+const escena = new THREE.Scene(); escena.name = "Encebollado"; escena.add(...grupos);
+const glb = await new GLTFExporter().parseAsync(escena, { binary: true });
+const url = URL.createObjectURL(new Blob([glb], { type: "model/gltf-binary" }));
+// Dónde anclar cada etiqueta de ingrediente (campo "ra" de datos.js)
+const cima = (x, z) => [x, altura(x, z, grupos), z].map(v => +v.toFixed(4));
+const lejano = (geos, dx, dz) => geos.map(g => { g.computeBoundingBox(); return g.boundingBox.getCenter(V()); }).sort((a, b) => (b.x * dx + b.z * dz) - (a.x * dx + a.z * dz))[0];
+const y1 = lejano(yucas, 0.6, 0.8), a1 = lejano(atunes, -0.9, 0.5);
+const puntos = { albacora: cima(a1.x, a1.z), yuca: cima(y1.x, y1.z), cebolla: cima(0, 0), chifles: cima(LADO.x - 0.008, LADO.z - 0.014), limon: cima(LADO.x + 0.025, LADO.z + 0.022) };
+window.resultado = { glb, vertices, triangulos, puntos };
+document.getElementById("estado").innerHTML = `Listo: ${triangulos} triángulos, ${(glb.byteLength / 1048576).toFixed(1)} MB. <a href="${url}" download="encebollado.glb">Descargar encebollado.glb</a><br>Puntos: ${JSON.stringify(puntos)}`;
+</script>
+</body>
+</html>
