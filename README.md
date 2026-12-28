@@ -18,7 +18,7 @@ Los platos, precios y pedidos son datos de demostración. Las fotos de `fotos/` 
 | `plato-ra.html`, `.js`, `.css` | Plato en 3D y realidad aumentada, con ingredientes y alérgenos |
 | `modelos/` | Modelos 3D (`.glb`) y `generador.html`, la página que dibuja el encebollado por código |
 | `vendor/` | [`<model-viewer>`](https://modelviewer.dev/) 4.4.0 de Google, licencia Apache 2.0 |
-| `empresa/` | Página de MESA360 como empresa: servicio, restaurantes, reseñas, planes y contacto. Los textos que cambian están en `empresa/datos-empresa.js`, los colores en `empresa/marca.css` y el logo en `empresa/logo.svg` |
+| `empresa/` | Página de MESA360 como empresa: servicio, restaurantes, reseñas, planes y contacto. Los textos que cambian están en `empresa/datos-empresa.js`, los colores y los logos en `empresa/marca.css` |
 | `qr/` | `empresa` abre la página de la empresa. `mesa-NN` son los códigos QR por mesa en SVG (para Illustrator e impresión) y PNG |
 
 ## Cómo se usa
