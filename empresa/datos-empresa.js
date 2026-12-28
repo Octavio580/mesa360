@@ -11,18 +11,22 @@ window.EMPRESA = {
   // Ejemplo: [{ nombre: "Nombre Apellido", rol: "Diseño UX/UI" }]
   equipo: [],
 
+  // El botón "Abrir su menú" y el nombre del acrílico salen solos: van con el restaurante
+  // que tenga el menú publicado (el campo "restaurante" de ../datos.js).
+  menu: "../?mesa=04",
+
   // Restaurantes reales que autorizaron el uso de su nombre y su logo.
   // No escribir que son clientes ni ponerles reseñas si ellos no lo han confirmado.
   reales: [
     { nombre: "Rukito", tipo: "Grill y bebidas, desde 2019", logo: "rukito-logo.jpg", ancho: 900, alto: 743,
-      texto: "Restaurante real. Nos autorizó a usar su nombre y su logo para mostrar cómo se vería su menú con MESA360.", estado: "Propuesta en preparación" }
+      texto: "Restaurante real. Nos autorizó a usar su nombre y su logo para mostrar cómo se vería su menú con MESA360.", estado: "Propuesta en preparación", estadoConMenu: "Menú de muestra" }
   ],
 
-  // Restaurantes ficticios. "menu" es la dirección de su menú; vacío = todavía no tiene.
+  // Restaurantes ficticios.
   restaurantes: [
-    { nombre: "Brasa & Marea", tipo: "Cocina costera", texto: "Ceviches, encebollado y bolones. Su menú funciona completo: elige un modo de lectura, mira el encebollado en 3D, arma un pedido y llama al mesero.", foto: "../fotos/ceviche-camaron.jpg", menu: "../?mesa=04" },
-    { nombre: "Cevichería del Mar", tipo: "Mariscos", texto: "", foto: "../fotos/ceviche-mixto.jpg", menu: "" },
-    { nombre: "La Cocina de Mamá", tipo: "Comida casera", texto: "", foto: "../fotos/seco-pollo.jpg", menu: "" }
+    { nombre: "Brasa & Marea", tipo: "Cocina costera", texto: "Ceviches, encebollado y bolones. Su menú funciona completo: elige un modo de lectura, mira el encebollado en 3D, arma un pedido y llama al mesero.", foto: "../fotos/ceviche-camaron.jpg", grande: true },
+    { nombre: "Cevichería del Mar", tipo: "Mariscos", texto: "", foto: "../fotos/ceviche-mixto.jpg" },
+    { nombre: "La Cocina de Mamá", tipo: "Comida casera", texto: "", foto: "../fotos/seco-pollo.jpg" }
   ],
 
   // Cuando tengas una opinión real, cambia el texto y pon ejemplo: false.

@@ -110,15 +110,16 @@ h1 { font-size: clamp(2.5rem, 1.4rem + 3.7vw, 4.25rem); font-weight: 800; line-h
 .real > div { padding: clamp(1.5rem, 4vw, 3rem); background: var(--oscuro-fondo); color: var(--oscuro-texto); display: flex; flex-direction: column; justify-content: center; gap: .6rem; }
 .real h3 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; }
 .real .estado { color: var(--dorado); font-weight: 700; }
+.real .boton { align-self: flex-start; margin-top: .75rem; background: var(--dorado); border-color: var(--dorado); color: var(--negro); }
 .subtitulo { margin-top: 4rem; font-size: 1.6rem; }
 .aviso-ficticios { margin-bottom: 2rem; }
 .restaurantes { display: grid; grid-template-columns: 1.7fr 1fr; gap: 2.5rem 2rem; }
 .restaurante img { width: 100%; object-fit: cover; aspect-ratio: 16 / 10; border-radius: 4px; }
 .restaurante h3 { margin-top: 1rem; font-size: 1.35rem; }
-.con-menu { grid-row: span 2; }
-.con-menu h3 { font-size: 2.25rem; font-weight: 800; letter-spacing: -.02em; }
-.con-menu p + p { margin-top: .5rem; max-width: 34em; }
-.con-menu .boton { margin-top: 1.25rem; }
+.destacado { grid-row: span 2; }
+.destacado h3 { font-size: 2.25rem; font-weight: 800; letter-spacing: -.02em; }
+.destacado p + p { margin-top: .5rem; max-width: 34em; }
+.destacado .boton { margin-top: 1.25rem; }
 
 /* Reseñas */
 .resenas { background: var(--oscuro-fondo); color: var(--oscuro-texto); padding-block: 6rem; }
@@ -173,7 +174,7 @@ form .boton { justify-self: start; }
   html { scroll-padding-top: 8rem; }
   .portada-rejilla, .como-rejilla, .nosotros-rejilla, .contacto, .lista-resenas, .restaurantes, .real { grid-template-columns: minmax(0, 1fr); }
   .portada-rejilla { padding-block: 1.5rem 3.5rem; gap: 3.5rem; }
-  .con-menu { grid-row: auto; }
+  .destacado { grid-row: auto; }
   .acrilico-figura { max-width: 320px; }
   .razon, .como, .bloque, .resenas, .nosotros { padding-block: 4rem; }
   /* La mesa gira hacia abajo, donde está el teléfono */
@@ -191,7 +192,7 @@ form .boton { justify-self: start; }
   .cabecera-fila { gap: .25rem .5rem; }
   html { scroll-padding-top: 1rem; }
   .lectura button { padding-inline: .7rem; font-size: .9rem; }
-  .con-menu h3 { font-size: 1.75rem; }
+  .destacado h3 { font-size: 1.75rem; }
   .acciones .boton { width: 100%; }
   th, td { padding: .85rem .35rem; } thead th { font-size: .85rem; } 
 }

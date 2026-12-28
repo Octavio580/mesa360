@@ -78,18 +78,24 @@
   elegir(0);
 
   /* Restaurantes, reseñas, planes y ficha */
+  // El menú publicado es de un solo restaurante a la vez: el enlace sigue a ese nombre
+  const conMenu = window.MESA360 ? window.MESA360.restaurante : "";
+  if (conMenu) $("acrilico-nombre").textContent = conMenu;
+  const tieneMenu = r => r.nombre === conMenu;
+  const botonMenu = `<a class="boton" href="${esc(E.menu)}">Abrir su menú</a>`;
+
   $("lista-reales").innerHTML = E.reales.map(r => `
     <article class="real">
       <img src="${esc(r.logo)}" alt="Logo de ${esc(r.nombre)}" width="${r.ancho}" height="${r.alto}" loading="lazy">
-      <div><h3>${esc(r.nombre)}</h3><p>${esc(r.tipo)}</p><p>${esc(r.texto)}</p><p class="estado">${esc(r.estado)}</p></div>
+      <div><h3>${esc(r.nombre)}</h3><p>${esc(r.tipo)}</p><p>${esc(r.texto)}</p><p class="estado">${esc(tieneMenu(r) ? r.estadoConMenu : r.estado)}</p>${tieneMenu(r) ? botonMenu : ""}</div>
     </article>`).join("");
 
   $("lista-restaurantes").innerHTML = E.restaurantes.map(r => `
-    <article class="restaurante${r.menu ? " con-menu" : ""}">
+    <article class="restaurante${r.grande ? " destacado" : ""}">
       <img src="${esc(r.foto)}" alt="" width="640" height="430" loading="lazy">
       <div><h3>${esc(r.nombre)}</h3><p>${esc(r.tipo)}</p>
-      ${r.texto ? `<p>${esc(r.texto)}</p>` : ""}
-      ${r.menu ? `<a class="boton" href="${esc(r.menu)}">Abrir su menú</a>` : `<p class="tenue">Menú en preparación</p>`}</div>
+      ${tieneMenu(r) && r.texto ? `<p>${esc(r.texto)}</p>` : ""}
+      ${tieneMenu(r) ? botonMenu : `<p class="tenue">Menú en preparación</p>`}</div>
     </article>`).join("");
 
   $("lista-resenas").innerHTML = E.resenas.map(r => `
