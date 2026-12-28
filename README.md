@@ -17,7 +17,11 @@ Los platos, precios y pedidos son datos de demostración. Las fotos de `fotos/` 
 | `app.js` | Lógica: modos, filtros, voz, pedido, cambio de mesa |
 | `cuentas.js` | Cuentas de los clientes y conexión entre celulares |
 | `firebase-reglas.json` | Reglas de seguridad para la base de Firebase |
-| `qr/` | Códigos QR por mesa en SVG (para Illustrator e impresión) y PNG |
+| `plato-ra.html`, `.js`, `.css` | Plato en 3D y realidad aumentada, con ingredientes y alérgenos |
+| `modelos/` | Modelos 3D (`.glb`) y `generador.html`, la página que dibuja el encebollado por código |
+| `vendor/` | [`<model-viewer>`](https://modelviewer.dev/) 4.4.0 de Google, licencia Apache 2.0 |
+| `empresa/` | Página de MESA360 como empresa: servicio, restaurantes, reseñas, planes y contacto. Los textos que cambian están en `empresa/datos-empresa.js`, los colores en `empresa/marca.css` y el logo en `empresa/logo.svg` |
+| `qr/` | `empresa` abre la página de la empresa. `mesa-NN` son los códigos QR por mesa en SVG (para Illustrator e impresión) y PNG |
 
 ## Cómo se usa
 
@@ -45,6 +49,13 @@ tachada y la nueva resaltada, con la indicación para cocina o para el mesero.
 
 Es una demostración sin inicio de sesión: cualquiera con la dirección puede ver y agregar pedidos del día, pero no borrarlos
 ni modificarlos. No se guardan nombres ni datos personales. Un restaurante real necesitaría acceso con usuario para el personal.
+
+## Realidad aumentada
+
+- Un plato muestra el botón *Ver en mi mesa* cuando tiene el campo `ra` en `datos.js`: modelo, medida y punto de cada ingrediente (metros).
+- En Android con Chrome y ARCore se ven los números de los ingredientes sobre el plato. En iPhone se abre el visor del sistema, que muestra solo el plato.
+- Necesita HTTPS (GitHub Pages lo da). Los modelos deben medir lo que mide el plato real.
+- El encebollado es un modelo propio y referencial, hecho por código. Para otro plato sirve un `.glb` escaneado con el celular.
 
 ## Publicar en GitHub Pages
 

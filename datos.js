@@ -22,7 +22,15 @@ window.MESA360 = {
     { id: "encebollado", foto: "fotos/encebollado.jpg", cat: "fuertes", nombre: "Encebollado", precio: 4.5, emoji: "🍲",
       descripcion: "Caldo de albacora con yuca, cebolla encurtida y chifles.",
       facil: "Sopa de pescado con yuca.",
-      etiquetas: ["mariscos", "sin-gluten"] },
+      etiquetas: ["mariscos", "sin-gluten"],
+      ra: { modelo: "modelos/encebollado.glb", medida: "El plato hondo se ve a tamaño real: 20 cm de ancho.",
+        partes: [
+          { nombre: "Albacora", texto: "Pescado cocido en trozos.", alergeno: "pescado", punto: [-0.0551, 0.0581, 0.0409] },
+          { nombre: "Yuca", texto: "Cocida y suave.", punto: [0.0576, 0.0562, 0.0446] },
+          { nombre: "Cebolla encurtida", texto: "Con limón. Va encima del caldo.", punto: [0, 0.0785, 0] },
+          { nombre: "Chifles", texto: "Verde frito en rodajas. Van aparte.", punto: [0.15, 0.0405, 0.016] },
+          { nombre: "Limón", texto: "Para exprimir al gusto.", punto: [0.183, 0.037, 0.052] }
+        ] } },
     { id: "seco-pollo", foto: "fotos/seco-pollo.jpg", cat: "fuertes", nombre: "Seco de pollo", precio: 6.5, emoji: "🍗",
       descripcion: "Pollo guisado en salsa de naranjilla con arroz, maduro y aguacate.",
       facil: "Pollo con arroz y maduro.",
