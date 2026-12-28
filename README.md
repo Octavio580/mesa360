@@ -15,7 +15,8 @@ Los platos, precios y pedidos son datos de demostración. Las fotos de `fotos/` 
 | `estilos.css` | Tokens (mismos nombres que las variables de Figma) y estilos |
 | `datos.js` | Restaurante, categorías, platos y filtros. Aquí se cambian los platos |
 | `app.js` | Lógica: modos, filtros, voz, pedido |
-| `qr/` | Códigos QR por mesa en SVG (para Illustrator e impresión) y PNG |
+| `empresa/` | Página de MESA360 como empresa: servicio, restaurantes, reseñas, planes y contacto. Los textos que cambian están en `empresa/datos-empresa.js`, los colores en `empresa/marca.css` y el logo en `empresa/logo.svg` |
+| `qr/` | `empresa` abre la página de la empresa. `mesa-NN` son los códigos QR por mesa en SVG (para Illustrator e impresión) y PNG |
 
 ## Cómo se usa
 

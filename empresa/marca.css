@@ -1,0 +1,27 @@
+/* MARCA MESA360. Para cambiar la identidad basta con editar este archivo y logo.svg.
+   Los primeros colores son la paleta; el resto los usa por su función. */
+:root {
+  --marca-tinta: #1C1A17; --marca-tinta-suave: #625B52;
+  --marca-principal: #D4A24C; --marca-profundo: #7E5A12;
+  --marca-clara: #F6EEDF; --blanco: #FFFFFF; --rojo: #B3261E;
+
+  --fondo: var(--blanco); --texto: var(--marca-tinta); --tenue: var(--marca-tinta-suave);
+  --marca-fondo: var(--marca-principal); --marca-texto: var(--marca-tinta);
+  --mesa: var(--marca-tinta); --silla: var(--marca-profundo);
+  --oscuro-fondo: var(--marca-tinta); --oscuro-texto: var(--marca-clara);
+  --suave: var(--marca-clara); --linea: #D9CDB6; --punto: #E6D7BC; --punto-activo: var(--marca-profundo);
+  --boton-fondo: var(--marca-tinta); --boton-texto: var(--blanco); --error: var(--rojo);
+  --contraste-acento: #FFD37A;
+
+  --logo-proporcion: 4426 / 874;
+  --titulo: "Montserrat", system-ui, sans-serif;
+  --cuerpo: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+[data-lectura="grande"] { font-size: 125%; }
+[data-tema="contraste"] {
+  --fondo: #000; --texto: #FFF; --tenue: #F6EEDF;
+  --marca-fondo: #000; --marca-texto: #FFF; --mesa: #3A3631; --silla: #D4A24C;
+  --oscuro-fondo: #000; --oscuro-texto: #FFF; --suave: #000; --linea: #FFF;
+  --punto: #625B52; --punto-activo: var(--contraste-acento);
+  --boton-fondo: var(--contraste-acento); --boton-texto: #000; --error: #FF9A90;
+}
