@@ -1,6 +1,9 @@
 /* Datos de demostración. Platos y precios ficticios, solo para el prototipo académico. */
 window.MESA360 = {
   restaurante: "Brasa & Marea",
+  mesas: ["01", "02", "03", "04"],
+  // Dirección de la base de Firebase (https://....firebaseio.com). Vacío: solo funciona en el mismo navegador.
+  baseDatos: "",
   categorias: [
     { id: "ceviches", nombre: "Ceviches" },
     { id: "fuertes", nombre: "Platos fuertes" },
