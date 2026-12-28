@@ -4,7 +4,7 @@ Prototipo académico (Universidad Técnica de Machala, Herramientas para el dise
 Menú digital por QR que se adapta a quien lo lee: letra grande, lectura fácil, alto contraste,
 lectura en voz alta y llamado al mesero sin hablar.
 
-Los platos, precios y pedidos son datos de demostración. Las fotos de `fotos/` son imágenes referenciales generadas con IA (Figma AI); conviene reemplazarlas por fotos reales del restaurante.
+El menú usa la página "Cerdo" de la carta de Rukito, copiada de una foto; los precios están por confirmar con el local. Los pedidos son de demostración. La carta no indica alérgenos, así que los filtros están ocultos (`alergenosConfirmados` en `datos.js`). Los platos aún no tienen foto real. Las imágenes de `fotos/` son referenciales, generadas con IA (Figma AI), y solo se usan en el ejemplo de realidad aumentada y en la página de la empresa.
 
 ## Archivos
 
@@ -29,7 +29,7 @@ Los platos, precios y pedidos son datos de demostración. Las fotos de `fotos/` 
 
 ## Realidad aumentada
 
-- Un plato muestra el botón *Ver en mi mesa* cuando tiene el campo `ra` en `datos.js`: modelo, medida y punto de cada ingrediente (metros).
+- Un plato muestra el botón *Ver en mi mesa* cuando tiene el campo `ra` en `datos.js`. El encebollado está en `ejemplosRA`, fuera de la carta. El campo lleva modelo, medida y punto de cada ingrediente (metros).
 - En Android con Chrome y ARCore se ven los números de los ingredientes sobre el plato. En iPhone se abre el visor del sistema, que muestra solo el plato.
 - Necesita HTTPS (GitHub Pages lo da). Los modelos deben medir lo que mide el plato real.
 - El encebollado es un modelo propio y referencial, hecho por código. Para otro plato sirve un `.glb` escaneado con el celular.
