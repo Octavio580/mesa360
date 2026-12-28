@@ -13,7 +13,7 @@
   function aplicarAjustes() {
     raiz.dataset.lectura = ajustes.letra ? "grande" : "estandar";
     raiz.dataset.tema = ajustes.contraste ? "contraste" : "estandar";
-    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(raiz).getPropertyValue("--marca-fondo").trim();
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(raiz).getPropertyValue("--fondo").trim();
     $("btn-letra").setAttribute("aria-pressed", ajustes.letra);
     $("btn-contraste").setAttribute("aria-pressed", ajustes.contraste);
   }

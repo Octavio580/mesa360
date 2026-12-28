@@ -13,7 +13,7 @@ window.EMPRESA = {
 
   // Restaurantes ficticios. "menu" es la dirección de su menú; vacío = todavía no tiene.
   restaurantes: [
-    { nombre: "Brasa & Marea", tipo: "Cocina costera", texto: "Ceviches, encebollado y bolones. Su menú funciona completo: elige un modo de lectura, arma un pedido y llama al mesero.", foto: "../fotos/ceviche-camaron.jpg", menu: "../?mesa=04" },
+    { nombre: "Brasa & Marea", tipo: "Cocina costera", texto: "Ceviches, encebollado y bolones. Su menú funciona completo: elige un modo de lectura, mira el encebollado en 3D, arma un pedido y llama al mesero.", foto: "../fotos/ceviche-camaron.jpg", menu: "../?mesa=04" },
     { nombre: "Cevichería del Mar", tipo: "Mariscos", texto: "", foto: "../fotos/ceviche-mixto.jpg", menu: "" },
     { nombre: "La Cocina de Mamá", tipo: "Comida casera", texto: "", foto: "../fotos/seco-pollo.jpg", menu: "" }
   ],
@@ -21,7 +21,7 @@ window.EMPRESA = {
   // Cuando tengas una opinión real, cambia el texto y pon ejemplo: false.
   resenas: [
     { texto: "Puse la letra grande y pedí sin buscar los lentes ni preguntarle a mi hija qué decía.", autor: "Clienta de 68 años", sobre: "Letra grande", ejemplo: true },
-    { texto: "Soy sordo. Toqué un botón, el mesero vio mi mesa en rojo y vino. No tuve que hacer señas.", autor: "Cliente sordo", sobre: "Llamado al mesero", ejemplo: true },
+    { texto: "Soy sordo. Toqué un botón, el mesero vio mi número de mesa y vino. No tuve que hacer señas.", autor: "Cliente sordo", sobre: "Llamado al mesero", ejemplo: true },
     { texto: "Veo en el panel qué pidió cada mesa y cuál necesita ayuda, sin recorrer todo el salón.", autor: "Dueña de restaurante", sobre: "Panel del restaurante", ejemplo: true }
   ],
 
