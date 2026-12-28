@@ -1,25 +1,25 @@
-/* MARCA MESA360, paleta Flor de banano. Para cambiar la identidad basta con editar este archivo
-   y los logos (logo.svg, logo-fondo-oscuro.svg, icono.svg).
+/* MARCA MESA360: negro, blanco y dorado. Para cambiar la identidad basta con editar este archivo
+   y los logos (logo-fondo-claro.svg, logo-fondo-oscuro.svg, icono.svg).
    Primero va la paleta; el resto de variables la usa por su función. */
 :root {
-  --bractea-900: #3A0A37; --bractea-700: #4B0F45; --bractea-400: #74456E;
-  --fucsia-600: #C2125B; --coral-500: #FF6A3D; --maduro-400: #FFC93C;
-  --petalo-300: #F0BFD3; --petalo-100: #FBDDE9; --petalo-50: #FFF1F6;
-  --blanco: #FFFFFF;
+  --negro: #0E0D0B; --gris: #5E5850; --linea-gris: #DCDAD6; --papel: #FAFAF9; --blanco: #FFFFFF;
+  --dorado: #E0B040; --dorado-texto: #8A6412;
+  /* Metálico: solo en piezas grandes, nunca detrás de texto pequeño */
+  --dorado-metal: linear-gradient(135deg, #F3D27A 0%, #E0B040 38%, #C08A24 72%, #E9C260 100%);
 
-  --logo-claro: url("logo.svg"); --logo-oscuro: url("logo-fondo-oscuro.svg");
-  --logo-cabecera: var(--logo-claro); --logo-proporcion: 869 / 208;
+  --logo-claro: url("logo-fondo-claro.svg"); --logo-oscuro: url("logo-fondo-oscuro.svg");
+  --logo-proporcion: 739 / 196;
 
-  --fondo: var(--blanco); --texto: var(--bractea-700); --tenue: var(--bractea-400);
-  --marca-fondo: var(--fucsia-600); --marca-texto: var(--blanco);
-  --marca-boton: var(--maduro-400); --marca-boton-texto: var(--bractea-700);
-  --destacado-fondo: var(--maduro-400); --destacado-texto: var(--bractea-700);
-  --oscuro-fondo: var(--bractea-900); --oscuro-texto: var(--petalo-50); --oscuro-acento: var(--maduro-400);
-  --suave: var(--petalo-50); --linea: var(--petalo-300);
-  --mesa: var(--bractea-900); --silla: var(--coral-500);
-  --plato: var(--petalo-50); --plato-elegido: var(--maduro-400); --plato-texto: var(--bractea-700);
-  --punto: var(--petalo-300); --punto-activo: var(--fucsia-600);
-  --boton-fondo: var(--fucsia-600); --boton-texto: var(--blanco);
+  --fondo: var(--blanco); --texto: var(--negro); --tenue: var(--gris);
+  --marca-fondo: var(--negro); --marca-texto: var(--blanco);
+  --marca-boton: var(--dorado); --marca-boton-texto: var(--negro);
+  --destacado-fondo: var(--dorado); --destacado-texto: var(--negro);
+  --oscuro-fondo: var(--negro); --oscuro-texto: var(--blanco); --oscuro-tenue: #D2CDC4;
+  --suave: var(--papel); --linea: var(--linea-gris); --numero: var(--dorado-texto);
+  --mesa: var(--dorado-metal); --silla: #3B382F;
+  --plato: var(--blanco); --plato-elegido: var(--negro); --plato-texto: var(--negro); --plato-elegido-texto: var(--dorado);
+  --punto: var(--linea-gris); --punto-activo: var(--dorado-texto);
+  --boton-fondo: var(--negro); --boton-texto: var(--blanco);
   --error: #A3140F;
 
   --titulo: "Montserrat", system-ui, sans-serif;
@@ -27,11 +27,9 @@
 }
 [data-lectura="grande"] { font-size: 125%; }
 [data-tema="contraste"] {
-  --logo-cabecera: var(--logo-oscuro);
-  --fondo: #000; --texto: #FFF; --tenue: var(--petalo-100);
-  --marca-fondo: #000; --marca-texto: #FFF;
+  --fondo: #000; --texto: #FFF; --tenue: #FFF; --marca-fondo: #000;
   --destacado-fondo: #000; --destacado-texto: #FFF;
-  --oscuro-fondo: #000; --oscuro-texto: #FFF; --suave: #000; --linea: #FFF;
-  --mesa: var(--bractea-700); --punto: var(--bractea-400); --punto-activo: var(--maduro-400);
-  --boton-fondo: var(--maduro-400); --boton-texto: #000; --marca-boton-texto: #000; --error: #FF9A90;
+  --oscuro-fondo: #000; --oscuro-tenue: #FFF; --suave: #000; --linea: #FFF;
+  --numero: var(--dorado); --silla: #FFF; --punto: #5E5850; --punto-activo: var(--dorado);
+  --boton-fondo: var(--dorado); --boton-texto: #000; --error: #FF9A90;
 }
