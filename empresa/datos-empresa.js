@@ -1,0 +1,39 @@
+/* Datos de la empresa MESA360. Todo lo que cambia seguido está aquí.
+   Los campos vacíos ("" o []) no se muestran en la página. */
+window.EMPRESA = {
+  contacto: {
+    whatsapp: "",   // Solo números con código de país. Ejemplo: "593991234567"
+    correo: "",     // Ejemplo: "hola@mesa360.ec"
+    instagram: ""   // Usuario sin @. Ejemplo: "mesa360.ec"
+  },
+  ciudad: "Machala, El Oro, Ecuador",
+  servicio: "Menús por código QR accesibles para restaurantes",
+  // Ejemplo: [{ nombre: "Nombre Apellido", rol: "Diseño UX/UI" }]
+  equipo: [],
+
+  // Restaurantes ficticios. "menu" es la dirección de su menú; vacío = todavía no tiene.
+  restaurantes: [
+    { nombre: "Brasa & Marea", tipo: "Cocina costera", texto: "Ceviches, encebollado y bolones. Su menú funciona completo: elige un modo de lectura, mira el encebollado en 3D, arma un pedido y llama al mesero.", foto: "../fotos/ceviche-camaron.jpg", menu: "../?mesa=04" },
+    { nombre: "Cevichería del Mar", tipo: "Mariscos", texto: "", foto: "../fotos/ceviche-mixto.jpg", menu: "" },
+    { nombre: "La Cocina de Mamá", tipo: "Comida casera", texto: "", foto: "../fotos/seco-pollo.jpg", menu: "" }
+  ],
+
+  // Cuando tengas una opinión real, cambia el texto y pon ejemplo: false.
+  resenas: [
+    { texto: "Puse la letra grande y pedí sin buscar los lentes ni preguntarle a mi hija qué decía.", autor: "Clienta de 68 años", sobre: "Letra grande", ejemplo: true },
+    { texto: "Soy sordo. Toqué un botón, el mesero vio mi número de mesa y vino. No tuve que hacer señas.", autor: "Cliente sordo", sobre: "Llamado al mesero", ejemplo: true },
+    { texto: "Veo en el panel qué pidió cada mesa y cuál necesita ayuda, sin recorrer todo el salón.", autor: "Dueña de restaurante", sobre: "Panel del restaurante", ejemplo: true }
+  ],
+
+  // Orden: [Básico, Profesional, Premium]
+  planes: [
+    ["Menú digital por categorías", 1, 1, 1],
+    ["Letra grande, lectura fácil, alto contraste y voz", 1, 1, 1],
+    ["Llamado al mesero sin hablar", 1, 1, 1],
+    ["QR propio en cada mesa", 1, 1, 1],
+    ["Pedidos desde la mesa", 0, 1, 1],
+    ["Promociones", 0, 1, 1],
+    ["Estadísticas del restaurante", 0, 0, 1],
+    ["Colores y marca del restaurante", 0, 0, 1]
+  ]
+};
