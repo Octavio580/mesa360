@@ -1,26 +1,28 @@
 /* MESA360 · Tokens equivalentes a las variables de Figma */
 :root {
   /* Primitivos */
-  --carbon-900: #1C1A17; --carbon-700: #3A3631; --carbon-500: #625B52;
-  --crema-50: #FFFBF3; --crema-100: #F6EEDF; --crema-200: #E6D7BC;
-  --dorado-500: #D4A24C; --dorado-700: #7E5A12;
+  --bractea-950: #2A0728; --bractea-900: #3A0A37; --bractea-700: #4B0F45; --bractea-400: #74456E;
+  --petalo-50: #FFF1F6; --petalo-100: #FBDDE9; --petalo-300: #F0BFD3;
+  --fucsia-600: #C2125B; --coral-500: #FF6A3D; --maduro-400: #FFC93C;
+  /* Nombres anteriores que aún usa la vista de realidad aumentada */
+  --carbon-900: var(--bractea-700); --dorado-500: var(--maduro-400);
   --blanco: #FFFFFF; --negro: #000000;
-  --verde-600: #1E7A46; --verde-300: #7FE0A6; --rojo-600: #B3261E; --rojo-300: #FF9A90;
+  --verde-600: #1E7A46; --verde-300: #7FE0A6;
 
   /* Tema · Estándar */
-  --color-bg-pagina: var(--crema-50);
+  --color-bg-pagina: var(--petalo-50);
   --color-bg-superficie: var(--blanco);
-  --color-bg-suave: var(--crema-100);
-  --color-texto-principal: var(--carbon-900);
-  --color-texto-secundario: var(--carbon-500);
-  --color-texto-acento: var(--dorado-700);
-  --color-accion-fondo: var(--carbon-900);
-  --color-accion-texto: var(--crema-50);
-  --color-acento-fondo: var(--dorado-500);
-  --color-alerta-fondo: var(--rojo-600);
-  --color-alerta-texto: var(--blanco);
+  --color-bg-suave: var(--petalo-100);
+  --color-texto-principal: var(--bractea-700);
+  --color-texto-secundario: var(--bractea-400);
+  --color-texto-acento: var(--fucsia-600);
+  --color-accion-fondo: var(--fucsia-600);
+  --color-accion-texto: var(--blanco);
+  --color-acento-fondo: var(--maduro-400);
+  --color-alerta-fondo: var(--maduro-400);
+  --color-alerta-texto: var(--bractea-700);
   --color-exito: var(--verde-600);
-  --color-borde: var(--crema-200);
+  --color-borde: var(--petalo-300);
 
   /* Lectura · Estándar */
   --texto-h1: 28px; --texto-h2: 22px; --texto-h3: 18px; --texto-cuerpo: 16px; --texto-nota: 14px;
@@ -30,21 +32,22 @@
 
   --fuente-titulo: "Montserrat", system-ui, sans-serif;
   --fuente-texto: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --fuente-marca: "Playfair Display", Georgia, serif;
+  --logo: url("marca/logo.svg");
 }
 [data-tema="contraste"] {
   --color-bg-pagina: var(--negro);
-  --color-bg-superficie: var(--carbon-900);
-  --color-bg-suave: var(--carbon-700);
+  --color-bg-superficie: var(--bractea-950);
+  --color-bg-suave: var(--bractea-700);
   --color-texto-principal: var(--blanco);
-  --color-texto-secundario: var(--crema-200);
-  --color-texto-acento: var(--dorado-500);
-  --color-accion-fondo: var(--dorado-500);
+  --color-texto-secundario: var(--petalo-100);
+  --color-texto-acento: var(--maduro-400);
+  --color-accion-fondo: var(--maduro-400);
   --color-accion-texto: var(--negro);
-  --color-alerta-fondo: var(--rojo-300);
+  --color-alerta-fondo: var(--petalo-300);
   --color-alerta-texto: var(--negro);
   --color-exito: var(--verde-300);
   --color-borde: var(--blanco);
+  --logo: url("marca/logo-fondo-oscuro.svg");
 }
 [data-lectura="grande"] {
   --texto-h1: 38px; --texto-h2: 30px; --texto-h3: 24px; --texto-cuerpo: 22px; --texto-nota: 19px;
@@ -60,7 +63,7 @@ body {
 }
 img, svg { display: block; }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--color-acento-fondo); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--color-texto-principal); outline-offset: 3px; }
 .saltar { position: absolute; left: -999px; top: 8px; background: var(--color-accion-fondo); color: var(--color-accion-texto); padding: 8px 16px; border-radius: 8px; z-index: 99; }
 .saltar:focus { left: 8px; }
 
@@ -76,8 +79,14 @@ p { margin: 0; }
 .nota { font-size: var(--texto-nota); color: var(--color-texto-secundario); }
 .secundario { color: var(--color-texto-secundario); }
 .acento { color: var(--color-texto-acento); }
-.marca { font-family: var(--fuente-marca); color: var(--color-texto-acento); font-size: 14px; letter-spacing: .02em; }
-.marca-grande { font-family: var(--fuente-marca); font-size: 44px; color: var(--color-texto-principal); }
+/* Logo: el texto MESA360 queda para lectores de pantalla y se dibuja el SVG */
+.marca, div.marca-grande { display: block; overflow: hidden; text-indent: -999px; white-space: nowrap; background: var(--logo) left center / contain no-repeat; }
+.marca { width: 97px; height: 25px; margin-bottom: 4px; }
+div.marca-grande { width: 186px; height: 48px; margin: 0 auto; }
+.marca-grande ~ .caja h3 { font-size: var(--texto-h1); }
+.marca-grande ~ h1 { font-size: var(--texto-h2); }
+h1.marca-grande { display: flex; align-items: center; gap: var(--espacio-sm); color: var(--color-texto-principal); }
+h1.marca-grande::before { content: ""; width: 48px; height: 48px; flex: none; background: url("marca/simbolo.svg") center / contain no-repeat; }
 
 .icono { width: 24px; height: 24px; flex: none; }
 [data-lectura="grande"] .icono { width: 30px; height: 30px; }
