@@ -4,8 +4,6 @@
   --bractea-950: #2A0728; --bractea-900: #3A0A37; --bractea-700: #4B0F45; --bractea-400: #74456E;
   --petalo-50: #FFF1F6; --petalo-100: #FBDDE9; --petalo-300: #F0BFD3;
   --fucsia-600: #C2125B; --coral-500: #FF6A3D; --maduro-400: #FFC93C;
-  /* Nombres anteriores que aún usa la vista de realidad aumentada */
-  --carbon-900: var(--bractea-700); --dorado-500: var(--maduro-400);
   --blanco: #FFFFFF; --negro: #000000;
   --verde-600: #1E7A46; --verde-300: #7FE0A6;
 
