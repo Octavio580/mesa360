@@ -1,26 +1,26 @@
 /* MESA360 · Tokens equivalentes a las variables de Figma */
 :root {
   /* Primitivos */
-  --carbon-900: #1C1A17; --carbon-700: #3A3631; --carbon-500: #625B52;
-  --crema-50: #FFFBF3; --crema-100: #F6EEDF; --crema-200: #E6D7BC;
-  --dorado-500: #D4A24C; --dorado-700: #7E5A12;
+  --negro-900: #0E0D0B; --negro-700: #2B2824; --gris-600: #5E5850;
+  --dorado-400: #E0B040; --dorado-700: #8A6412;
+  --humo: #FAFAF9; --humo-200: #EDECEA; --linea: #DCDAD6; --marfil: #DAD7D1;
   --blanco: #FFFFFF; --negro: #000000;
-  --verde-600: #1E7A46; --verde-300: #7FE0A6; --rojo-600: #B3261E; --rojo-300: #FF9A90;
+  --verde-600: #1E7A46; --verde-300: #7FE0A6;
 
   /* Tema · Estándar */
-  --color-bg-pagina: var(--crema-50);
+  --color-bg-pagina: var(--humo);
   --color-bg-superficie: var(--blanco);
-  --color-bg-suave: var(--crema-100);
-  --color-texto-principal: var(--carbon-900);
-  --color-texto-secundario: var(--carbon-500);
+  --color-bg-suave: var(--humo-200);
+  --color-texto-principal: var(--negro-900);
+  --color-texto-secundario: var(--gris-600);
   --color-texto-acento: var(--dorado-700);
-  --color-accion-fondo: var(--carbon-900);
-  --color-accion-texto: var(--crema-50);
-  --color-acento-fondo: var(--dorado-500);
-  --color-alerta-fondo: var(--rojo-600);
-  --color-alerta-texto: var(--blanco);
+  --color-accion-fondo: var(--negro-900);
+  --color-accion-texto: var(--blanco);
+  --color-acento-fondo: var(--dorado-400);
+  --color-alerta-fondo: var(--dorado-400);
+  --color-alerta-texto: var(--negro-900);
   --color-exito: var(--verde-600);
-  --color-borde: var(--crema-200);
+  --color-borde: var(--linea);
 
   /* Lectura · Estándar */
   --texto-h1: 28px; --texto-h2: 22px; --texto-h3: 18px; --texto-cuerpo: 16px; --texto-nota: 14px;
@@ -30,21 +30,22 @@
 
   --fuente-titulo: "Montserrat", system-ui, sans-serif;
   --fuente-texto: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --fuente-marca: "Playfair Display", Georgia, serif;
+  --logo: url("marca/logo.svg");
 }
 [data-tema="contraste"] {
   --color-bg-pagina: var(--negro);
-  --color-bg-superficie: var(--carbon-900);
-  --color-bg-suave: var(--carbon-700);
+  --color-bg-superficie: var(--negro-900);
+  --color-bg-suave: var(--negro-700);
   --color-texto-principal: var(--blanco);
-  --color-texto-secundario: var(--crema-200);
-  --color-texto-acento: var(--dorado-500);
-  --color-accion-fondo: var(--dorado-500);
+  --color-texto-secundario: var(--marfil);
+  --color-texto-acento: var(--dorado-400);
+  --color-accion-fondo: var(--dorado-400);
   --color-accion-texto: var(--negro);
-  --color-alerta-fondo: var(--rojo-300);
+  --color-alerta-fondo: var(--dorado-400);
   --color-alerta-texto: var(--negro);
   --color-exito: var(--verde-300);
   --color-borde: var(--blanco);
+  --logo: url("marca/logo-fondo-oscuro.svg");
 }
 [data-lectura="grande"] {
   --texto-h1: 38px; --texto-h2: 30px; --texto-h3: 24px; --texto-cuerpo: 22px; --texto-nota: 19px;
@@ -60,7 +61,7 @@ body {
 }
 img, svg { display: block; }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--color-acento-fondo); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--color-texto-principal); outline-offset: 3px; }
 .saltar { position: absolute; left: -999px; top: 8px; background: var(--color-accion-fondo); color: var(--color-accion-texto); padding: 8px 16px; border-radius: 8px; z-index: 99; }
 .saltar:focus { left: 8px; }
 
@@ -76,8 +77,23 @@ p { margin: 0; }
 .nota { font-size: var(--texto-nota); color: var(--color-texto-secundario); }
 .secundario { color: var(--color-texto-secundario); }
 .acento { color: var(--color-texto-acento); }
-.marca { font-family: var(--fuente-marca); color: var(--color-texto-acento); font-size: 14px; letter-spacing: .02em; }
-.marca-grande { font-family: var(--fuente-marca); font-size: 44px; color: var(--color-texto-principal); }
+/* Logo: el texto MESA360 queda para lectores de pantalla y se dibuja el SVG */
+.marca, div.marca-grande { display: block; overflow: hidden; text-indent: -999px; white-space: nowrap; background: var(--logo) left center / contain no-repeat; }
+.marca { width: 88px; height: 25px; margin-top: 4px; order: 9; }
+div.marca-grande { width: 168px; height: 48px; margin: 0 auto; }
+
+/* Franjas negras: el restaurante es el protagonista y MESA360 firma en pequeño */
+.barra-superior, .marca-grande ~ .caja {
+  --color-bg-superficie: var(--negro-900); --color-texto-principal: var(--blanco); --color-texto-secundario: var(--marfil);
+  --color-texto-acento: var(--dorado-400); --logo: url("marca/logo-fondo-oscuro.svg");
+  color: var(--color-texto-principal); border-color: var(--dorado-400);
+}
+.barra-superior h3 { font-size: var(--texto-h2); line-height: 1.15; }
+.marca-grande ~ .caja { padding: var(--espacio-lg); }
+.marca-grande ~ .caja h3 { font-size: calc(var(--texto-h1) * 1.2); line-height: 1.15; }
+.marca-grande ~ h1 { font-size: var(--texto-h2); }
+h1.marca-grande { display: flex; align-items: center; gap: var(--espacio-sm); color: var(--color-texto-principal); }
+h1.marca-grande::before { content: ""; width: 48px; height: 48px; flex: none; background: url("marca/simbolo.svg") center / contain no-repeat; }
 
 .icono { width: 24px; height: 24px; flex: none; }
 [data-lectura="grande"] .icono { width: 30px; height: 30px; }
@@ -98,7 +114,7 @@ p { margin: 0; }
 /* Barra superior */
 .barra-superior {
   position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-md);
-  padding: var(--espacio-md); background: var(--color-bg-superficie); border-bottom: 1px solid var(--color-borde);
+  padding: var(--espacio-md); background: var(--color-bg-superficie); border-bottom: 2px solid var(--dorado-400);
 }
 .barra-superior .titulo { display: flex; flex-direction: column; min-width: 0; }
 
@@ -156,10 +172,24 @@ p { margin: 0; }
 .aviso.visible { opacity: 1; }
 .pie-legal { font-size: 12px; color: var(--color-texto-secundario); text-align: center; padding: 8px 16px 24px; }
 
+/* Cambio de mesa */
+.ruta { display: flex; align-items: center; justify-content: center; gap: var(--espacio-md); font-family: var(--fuente-titulo); font-weight: 700; font-size: 44px; line-height: 1; }
+.ruta span { min-width: 104px; padding: 28px 16px; border: 2px solid var(--color-borde); border-radius: var(--radio-md); background: var(--color-bg-superficie); }
+.ruta .nueva { background: var(--color-acento-fondo); color: var(--negro); border-color: var(--color-acento-fondo); }
+.mesas { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--espacio-md); }
+.enlace { min-height: var(--tactil-minimo); border: 0; background: none; color: var(--color-texto-principal); text-decoration: underline; cursor: pointer; }
+
 /* Panel */
 .panel { max-width: 1280px; margin: 0 auto; padding: var(--espacio-lg); display: flex; flex-direction: column; gap: var(--espacio-lg); }
 .panel .columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espacio-lg); }
 .panel .columna { display: flex; flex-direction: column; gap: var(--espacio-md); }
 .panel .llamado { background: var(--color-alerta-fondo); color: var(--color-alerta-texto); border: 0; }
+
+.panel .mudanza { border: 3px solid var(--color-acento-fondo); }
+.panel del { color: var(--color-texto-secundario); font-weight: 400; }
+.panel ins { text-decoration: none; background: var(--color-acento-fondo); color: var(--negro); padding: 0 8px; border-radius: var(--radio-sm); }
+.panel select { min-height: var(--tactil-minimo); padding: 0 var(--espacio-md); border: 2px solid var(--color-texto-principal); border-radius: var(--radio-full); background: var(--color-bg-superficie); color: inherit; font: inherit; }
+.panel .fila { flex-wrap: wrap; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

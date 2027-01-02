@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "sucesos": {
+      "$dia": {
+        ".read": "$dia.matches(/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/)",
+        "$id": {
+          ".write": "$dia.matches(/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/) && !data.exists() && newData.exists()",
+          ".validate": "$id.matches(/^[a-f0-9]{16}$/) && newData.child('id').val() === $id && newData.child('hora').isNumber() && newData.child('tipo').isString() && newData.child('tipo').val().length < 12"
+        }
+      }
+    }
+  }
+}

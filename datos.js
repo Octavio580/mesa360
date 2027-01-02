@@ -1,6 +1,9 @@
 /* Carta de Rukito Grill Drinks, copiada de una foto de su página "Cerdo". Precios por confirmar con el local. */
 window.MESA360 = {
   restaurante: "Rukito",
+  mesas: ["01", "02", "03", "04"],
+  // Dirección de la base de Firebase (https://....firebaseio.com). Vacío: solo funciona en el mismo navegador.
+  baseDatos: "",
   categorias: [
     { id: "cerdo", nombre: "Cerdo" }
   ],
