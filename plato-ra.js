@@ -4,7 +4,8 @@
   const D = window.MESA360, app = document.getElementById("app"), raiz = document.documentElement;
   const params = new URLSearchParams(location.search);
   const mesa = (params.get("mesa") || "04").replace(/[^0-9A-Za-z]/g, "").slice(0, 4) || "04";
-  const p = D.platos.find(x => x.id === params.get("plato") && x.ra) || D.platos.find(x => x.ra);
+  const conRA = [...D.platos, ...D.ejemplosRA].filter(x => x.ra);
+  const p = conRA.find(x => x.id === params.get("plato")) || conRA[0];
 
   // Mismas preferencias de lectura que eligió en el menú
   let pref = {};
@@ -20,7 +21,7 @@
   app.innerHTML = `
     <div class="pantalla">
       <header class="barra-superior">
-        <div class="titulo"><span class="nota">${D.restaurante} · Mesa ${mesa}</span><h1 style="font-size:var(--texto-h3)">${p.nombre}</h1></div>
+        <div class="titulo"><span class="nota">${D.platos.includes(p) ? D.restaurante : "Ejemplo, no es de la carta"} · Mesa ${mesa}</span><h1 style="font-size:var(--texto-h3)">${p.nombre}</h1></div>
         <a class="boton secundario" href="index.html?mesa=${mesa}#menu">${icono(ATRAS)}Menú</a>
       </header>
       <model-viewer src="${p.ra.modelo}" poster="${p.foto}" alt="Modelo 3D de ${p.nombre}. ${p.descripcion}"

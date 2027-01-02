@@ -50,7 +50,7 @@
   const dinero = n => new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(n);
   const dineroVoz = n => { const d = Math.floor(n), c = Math.round((n - d) * 100); return `${d} dólares` + (c ? ` con ${c} centavos` : ""); };
   const plato = id => D.platos.find(p => p.id === id);
-  const items = () => Object.entries(estado.pedido).filter(([, q]) => q > 0);
+  const items = () => Object.entries(estado.pedido).filter(([id, q]) => q > 0 && plato(id));
   const total = () => items().reduce((s, [id, q]) => s + plato(id).precio * q, 0);
   const cantidad = () => items().reduce((s, [, q]) => s + q, 0);
 
@@ -88,7 +88,7 @@
   }
   const textoPlato = p => `${p.nombre}. ${estado.modo === "facil" ? p.facil : p.descripcion} ` +
     (p.etiquetas.length ? "Contiene o es: " + p.etiquetas.map(e => D.etiquetas[e].texto).join(", ") + ". " : "") +
-    `Precio: ${dineroVoz(p.precio)}.`;
+    `Precio: ${dineroVoz(p.precio)}.` + (D.alergenosConfirmados ? "" : " Si tienes alergias, consulta al mesero.");
 
   // Navegación por hash, para que funcione el botón Atrás del teléfono
   const vista = () => mesaNueva ? "cambio" : (location.hash.replace("#", "") || "bienvenida");
@@ -129,6 +129,13 @@
         <div class="pie"><span class="precio">${dinero(p.precio)}</span>${escuchar}${control(p)}</div>
       </div></article>`;
   };
+  const avisoAlergias = () => `<p class="caja"><strong>¿Tienes alergias o una dieta especial?</strong> Esta carta todavía no indica alérgenos. Consulta al mesero antes de pedir.</p>`;
+  const guarniciones = () => `<section class="caja" aria-label="Guarniciones"><h3>Escoge tu guarnición</h3>
+    <ul style="margin:0;padding-left:1.2em">${D.guarniciones.map(g => `<li>${g}</li>`).join("")}</ul>
+    <p class="nota">Dile al mesero cuál prefieres, o señálala en esta lista.</p></section>`;
+  const ejemploRA = () => D.ejemplosRA.map(p => `<section class="caja" aria-label="Ejemplo de realidad aumentada"><h3>Prueba la realidad aumentada</h3>
+    <p class="secundario">Ejemplo con ${p.nombre.toLowerCase()}. No es parte de la carta de ${D.restaurante}.</p>
+    <a class="boton secundario ancho" href="plato-ra.html?plato=${p.id}&mesa=${mesa}">${ic("ra")}Ver en mi mesa</a></section>`).join("");
   const barraPedido = () => cantidad() ? `
     <footer class="barra-pedido">
       <div><span class="nota">${cantidad()} ${cantidad() === 1 ? "plato" : "platos"}</span><h2>${dinero(total())}</h2></div>
@@ -170,7 +177,7 @@
         <p class="nota">Puedes cambiarlo cuando quieras desde la parte superior del menú.</p>
         <a class="boton ancho" href="#menu">${ic("check")}Ver el menú</a>
         <button class="boton secundario ancho" data-escuchar="intro" aria-pressed="${estado.hablando === "intro"}">${ic(estado.hablando === "intro" ? "detener" : "escuchar")}Escuchar instrucciones</button>
-      </div><p class="pie-legal">Prototipo académico · Datos de demostración · Fotos referenciales generadas con IA</p></main>`,
+      </div><p class="pie-legal">Prototipo académico · Precios tomados de una foto de la carta, por confirmar</p></main>`,
 
     menu: () => {
       const visibles = D.platos.filter(p => [...estado.filtros].every(f => D.filtros.find(x => x.id === f).prueba(p)));
@@ -179,10 +186,13 @@
           ${selector()}
           <div class="opciones-extra">${botonContraste()}</div>
           ${franjaPedido()}
-          ${estado.modo !== "facil" ? `<div class="filtros" role="group" aria-label="Filtrar por dieta">
+          ${D.alergenosConfirmados ? "" : avisoAlergias()}
+          ${D.alergenosConfirmados && estado.modo !== "facil" ? `<div class="filtros" role="group" aria-label="Filtrar por dieta">
             ${D.filtros.map(f => `<button class="chip" data-filtro="${f.id}" aria-pressed="${estado.filtros.has(f.id)}">${ic(f.icono)}${f.texto}</button>`).join("")}
           </div>` : ""}
           ${D.categorias.map(c => { const ps = visibles.filter(p => p.cat === c.id); return ps.length ? `<section aria-label="${c.nombre}" style="display:flex;flex-direction:column;gap:var(--espacio-md)"><h2>${c.nombre}</h2>${ps.map(tarjeta).join("")}</section>` : ""; }).join("")}
+          ${guarniciones()}
+          ${ejemploRA()}
           ${visibles.length ? "" : `<p class="caja">No hay platos con esos filtros. Quita alguno para ver más opciones.</p>`}
         </main>${barraPedido()}</div>`;
     },
