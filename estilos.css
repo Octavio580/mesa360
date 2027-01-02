@@ -172,10 +172,24 @@ h1.marca-grande::before { content: ""; width: 48px; height: 48px; flex: none; ba
 .aviso.visible { opacity: 1; }
 .pie-legal { font-size: 12px; color: var(--color-texto-secundario); text-align: center; padding: 8px 16px 24px; }
 
+/* Cambio de mesa */
+.ruta { display: flex; align-items: center; justify-content: center; gap: var(--espacio-md); font-family: var(--fuente-titulo); font-weight: 700; font-size: 44px; line-height: 1; }
+.ruta span { min-width: 104px; padding: 28px 16px; border: 2px solid var(--color-borde); border-radius: var(--radio-md); background: var(--color-bg-superficie); }
+.ruta .nueva { background: var(--color-acento-fondo); color: var(--negro); border-color: var(--color-acento-fondo); }
+.mesas { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--espacio-md); }
+.enlace { min-height: var(--tactil-minimo); border: 0; background: none; color: var(--color-texto-principal); text-decoration: underline; cursor: pointer; }
+
 /* Panel */
 .panel { max-width: 1280px; margin: 0 auto; padding: var(--espacio-lg); display: flex; flex-direction: column; gap: var(--espacio-lg); }
 .panel .columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espacio-lg); }
 .panel .columna { display: flex; flex-direction: column; gap: var(--espacio-md); }
 .panel .llamado { background: var(--color-alerta-fondo); color: var(--color-alerta-texto); border: 0; }
+
+.panel .mudanza { border: 3px solid var(--color-acento-fondo); }
+.panel del { color: var(--color-texto-secundario); font-weight: 400; }
+.panel ins { text-decoration: none; background: var(--color-acento-fondo); color: var(--negro); padding: 0 8px; border-radius: var(--radio-sm); }
+.panel select { min-height: var(--tactil-minimo); padding: 0 var(--espacio-md); border: 2px solid var(--color-texto-principal); border-radius: var(--radio-full); background: var(--color-bg-superficie); color: inherit; font: inherit; }
+.panel .fila { flex-wrap: wrap; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

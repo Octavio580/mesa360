@@ -13,46 +13,93 @@
 </head>
 <body>
   <main class="panel">
-    <div class="fila" style="flex-wrap:wrap">
+    <div class="fila">
       <h1 class="marca-grande" style="font-size:32px">MESA360 · Panel de Brasa &amp; Marea</h1>
-      <span class="nota">Datos guardados en este navegador (demostración)</span>
+      <span class="nota" id="conexion" role="status"></span>
     </div>
+    <section class="columna" id="zona-mudanzas" aria-live="assertive" hidden><h2>Cambios de mesa</h2><div id="mudanzas" class="columnas"></div></section>
     <div class="columnas">
       <section class="columna"><h2>Llamados</h2><div id="llamados" class="columna"></div></section>
       <section class="columna"><h2>Pedidos nuevos</h2><div id="nuevos" class="columna"></div></section>
       <section class="columna"><h2>En preparación y listos</h2><div id="proceso" class="columna"></div></section>
+      <section class="columna"><h2>Cuentas abiertas</h2><div id="cuentas" class="columna"></div></section>
     </div>
     <button class="boton secundario" id="limpiar" style="align-self:flex-start">Borrar datos de demostración</button>
   </main>
+  <script src="datos.js"></script>
+  <script src="cuentas.js"></script>
   <script>
   (function () {
-    const leer = k => JSON.parse(localStorage.getItem(k) || "[]");
-    const escribir = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const D = window.MESA360, C = window.Cuentas;
+    const poner = (id, html, vacio) => { document.getElementById(id).innerHTML = html || `<p class="nota">${vacio}</p>`; };
     const dinero = n => new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(n);
-    const hace = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "ahora" : `hace ${m} min`; };
-    const modo = m => ({ estandar: "Estándar", grande: "Letra grande", facil: "Lectura fácil" }[m] || m);
-    const siguiente = { "Recibido": "Preparando", "Preparando": "Listo para servir", "Listo para servir": "Entregado" };
+    const hace = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? "ahora" : `hace ${m} min`; };
+    const modo = m => ({ estandar: "Estándar", grande: "Letra grande", facil: "Lectura fácil" }[m]);
+    const accion = { "Recibido": "Preparando", "Preparando": "Listo para servir", "Listo para servir": "Entregado" };
+    const conexiones = {
+      "local": "Solo en este navegador (demostración)", "conectando": "Conectando…",
+      "en-linea": "Conectado con los celulares", "sin-conexion": "Sin conexión. Reintentando…"
+    };
+    // Mesa anterior tachada y mesa nueva resaltada
+    const cambio = (de, a) => `<span class="oculto">Pasó de la mesa ${de} a la mesa ${a}</span><span aria-hidden="true"><del>Mesa ${de}</del> → <ins>Mesa ${a}</ins></span>`;
+    const mesaDe = c => c.ruta.length > 1 ? cambio(c.ruta[c.ruta.length - 2], c.mesa) : `Mesa ${c.mesa}`;
+    function indicacion(m) {
+      const con = e => m.cuenta.pedidos.filter(p => p.estado === e).map(p => p.codigo).join(", ");
+      const listos = con("Listo para servir"), cocina = [con("Recibido"), con("Preparando")].filter(Boolean).join(", ");
+      return [listos && `<strong>${listos} ya está listo: llévalo a la Mesa ${m.a}.</strong>`,
+        cocina && `${cocina} sigue en cocina: sale a la Mesa ${m.a}.`,
+        !listos && !cocina && `Ya comieron: la cuenta pasa a la Mesa ${m.a}.`].filter(Boolean).join(" ");
+    }
     function pintar() {
-      const ll = leer("mesa360-llamados"), ps = leer("mesa360-pedidos");
-      document.getElementById("llamados").innerHTML = ll.length ? ll.map((l, i) => `
-        <div class="caja llamado"><h3>Mesa ${l.mesa} · ${hace(l.hora)}</h3><p>Pide atención. Cliente en modo ${modo(l.modo)}.</p>
-        <button class="boton secundario" data-atender="${i}">Atender</button></div>`).join("") : '<p class="nota">Sin llamados.</p>';
-      const tarjeta = (p) => `<div class="caja"><h3>Mesa ${p.mesa} · ${p.codigo}</h3>
+      if (document.activeElement && document.activeElement.tagName === "SELECT") return;   // no cerrar la lista mientras el mesero elige
+      const { cuentas, pedidos, mudanzas, llamados } = C.situacion();
+      const abiertas = cuentas.filter(c => c.abierta && c.pedidos.length);
+      const recientes = [...pedidos].sort((a, b) => a.hora - b.hora);
+      document.getElementById("conexion").textContent = conexiones[C.conexion()];
+
+      const porVer = mudanzas.filter(m => !m.vista);
+      document.getElementById("zona-mudanzas").hidden = !porVer.length;
+      poner("mudanzas", porVer.map(m => {
+        const libre = !abiertas.some(c => c.mesa === m.de);
+        return `<div class="caja mudanza"><h3>${cambio(m.de, m.a)}</h3><p>${indicacion(m)}</p>
+          <p class="nota">${libre ? `La Mesa ${m.de} quedó libre: hay que limpiarla. ` : `En la Mesa ${m.de} queda otra cuenta. `}Lo avisó el ${m.por} ${hace(m.hora)}.</p>
+          <button class="boton" data-visto="${m.id}">Entendido</button></div>`;
+      }).join(""), "");
+
+      poner("llamados", llamados.map(l => `<div class="caja llamado"><h3>Mesa ${l.cuenta.mesa} · ${hace(l.hora)}</h3><p>Pide atención. Cliente en modo ${modo(l.modo)}.</p>
+        <button class="boton secundario" data-atender="${l.id}">Atender</button></div>`).join(""), "Sin llamados.");
+      const tarjeta = p => `<div class="caja"><h3>${mesaDe(p.cuenta)} · <span style="white-space:nowrap">${p.codigo}</span></h3>
         <p class="secundario">${p.items.map(i => `${i.q} ${i.nombre}`).join(", ")}</p>
         <div class="fila"><strong>${dinero(p.total)}</strong><span class="acento"><strong>${p.estado}</strong></span></div>
         <p class="nota">${hace(p.hora)} · modo ${modo(p.modo)}</p>
-        ${siguiente[p.estado] ? `<button class="boton" data-avanzar="${p.codigo}">Marcar: ${siguiente[p.estado]}</button>` : ""}</div>`;
-      document.getElementById("nuevos").innerHTML = ps.filter(p => p.estado === "Recibido").map(tarjeta).join("") || '<p class="nota">Sin pedidos nuevos.</p>';
-      document.getElementById("proceso").innerHTML = ps.filter(p => p.estado === "Preparando" || p.estado === "Listo para servir").map(tarjeta).join("") || '<p class="nota">Nada en preparación.</p>';
+        <button class="boton" data-avanzar="${p.id}" data-estado="${accion[p.estado]}">Marcar: ${accion[p.estado]}</button></div>`;
+      poner("nuevos", recientes.filter(p => p.estado === "Recibido").map(tarjeta).join(""), "Sin pedidos nuevos.");
+      poner("proceso", recientes.filter(p => p.estado === "Preparando" || p.estado === "Listo para servir").map(tarjeta).join(""), "Nada en preparación.");
+      poner("cuentas", [...abiertas].sort((a, b) => a.mesa.localeCompare(b.mesa)).map(c => {
+        const juntas = abiertas.filter(x => x.mesa === c.mesa).length;
+        return `<div class="caja"><h3>${mesaDe(c)}</h3>
+          <p class="secundario">${c.pedidos.map(p => p.codigo).join(", ")}${juntas > 1 ? ` · ${juntas} cuentas separadas en esta mesa` : ""}</p>
+          <strong>${dinero(c.pedidos.reduce((t, p) => t + p.total, 0))}</strong>
+          <label class="fila"><span class="nota">Mover a</span><select data-mover="${c.id}"><option value="">Elegir mesa</option>${D.mesas.filter(m => m !== c.mesa).map(m => `<option value="${m}">Mesa ${m}</option>`).join("")}</select></label>
+          <button class="boton secundario" data-cobrar="${c.id}">Cuenta cobrada</button></div>`;
+      }).join(""), "Sin cuentas abiertas.");
     }
     document.body.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.atender) { const ll = leer("mesa360-llamados"); ll.splice(+b.dataset.atender, 1); escribir("mesa360-llamados", ll); }
-      if (b.dataset.avanzar) { const ps = leer("mesa360-pedidos"); const p = ps.find(x => x.codigo === b.dataset.avanzar); if (p) p.estado = siguiente[p.estado]; escribir("mesa360-pedidos", ps); }
-      if (b.id === "limpiar") { ["mesa360-llamados", "mesa360-pedidos"].forEach(k => localStorage.removeItem(k)); }
-      pintar();
+      const d = b.dataset;
+      if (d.visto) C.marcarVista(d.visto);
+      if (d.atender) C.atender(d.atender);
+      if (d.avanzar) C.avanzar(d.avanzar, d.estado);
+      if (d.cobrar) C.cobrar(d.cobrar);
+      if (b.id === "limpiar") C.borrarTodo();
     });
-    window.addEventListener("storage", pintar);   // se actualiza solo si el menú está abierto en otra pestaña
+    document.body.addEventListener("change", e => {
+      const s = e.target.closest("select[data-mover]"); if (!s || !s.value) return;
+      const { mover } = s.dataset, a = s.value; s.blur(); C.mudar(mover, a, "mesero");
+    });
+    document.body.addEventListener("focusout", e => { if (e.target.tagName === "SELECT") setTimeout(pintar); });
+    C.alCambiar(pintar);
+    C.escuchar();
     setInterval(pintar, 20000);
     pintar();
   })();

@@ -1,7 +1,7 @@
-/* MESA360 · Menú QR accesible (prototipo académico, sin servidor). */
+/* MESA360 · Menú QR accesible (prototipo académico). */
 (function () {
   "use strict";
-  const D = window.MESA360;
+  const D = window.MESA360, C = window.Cuentas;
   const app = document.getElementById("app");
   const raiz = document.documentElement;
 
@@ -22,6 +22,8 @@
     pedido: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
     picante: '<path d="M15 7c-4 1-6 5-7 9-.5 2-2 3-4 3 6 1 12-2 13-8 .4-2-.4-3.4-2-4z"/><path d="M15 7c0-2 1-3 3-4"/>',
     vegetariano: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l8-8"/>',
+    cambio: '<path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><path d="M20 16H5"/><path d="M9 12l-4 4 4 4"/>',
+    flecha: '<path d="M4 12h16"/><path d="M14 6l6 6-6 6"/>',
     ra: '<path d="M12 7l5 2.8v5.4L12 18l-5-2.8V9.8z"/><path d="M7 9.8l5 2.7 5-2.7M12 12.5V18"/><path d="M3 7V4a1 1 0 0 1 1-1h3M17 3h3a1 1 0 0 1 1 1v3M21 17v3a1 1 0 0 1-1 1h-3M7 21H4a1 1 0 0 1-1-1v-3"/>',
     contraste: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'
   };
@@ -29,14 +31,20 @@
 
   // Estado
   const params = new URLSearchParams(location.search);
-  const mesa = (params.get("mesa") || "04").replace(/[^0-9A-Za-z]/g, "").slice(0, 4) || "04";
+  const mesaQR = (params.get("mesa") || "04").replace(/[^0-9A-Za-z]/g, "").slice(0, 4) || "04";
+  // La cuenta acompaña al cliente: si ya pidió y escanea otra mesa, se le pregunta si se cambió.
+  let cuenta = C.propia() || C.abrir(mesaQR);
+  let mesaNueva = cuenta.pedidos.length && cuenta.mesa !== mesaQR ? mesaQR : null;
+  let mesa = cuenta.pedidos.length ? cuenta.mesa : mesaQR;
   const guardado = JSON.parse(localStorage.getItem("mesa360-preferencias") || "{}");
   const estado = {
     modo: guardado.modo || "estandar",
     contraste: !!guardado.contraste,
     filtros: new Set(),
-    pedido: JSON.parse(sessionStorage.getItem("mesa360-pedido-" + mesa) || "{}"),
-    hablando: null
+    pedido: JSON.parse(localStorage.getItem("mesa360-carrito-" + cuenta.id) || "{}"),
+    hablando: null,
+    mudado: false,
+    conOtros: false
   };
 
   const dinero = n => new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(n);
@@ -49,7 +57,7 @@
   function guardarPreferencias() {
     localStorage.setItem("mesa360-preferencias", JSON.stringify({ modo: estado.modo, contraste: estado.contraste }));
   }
-  function guardarPedido() { sessionStorage.setItem("mesa360-pedido-" + mesa, JSON.stringify(estado.pedido)); }
+  function guardarPedido() { localStorage.setItem("mesa360-carrito-" + cuenta.id, JSON.stringify(estado.pedido)); }
   function aplicarModo() {
     raiz.dataset.lectura = estado.modo === "estandar" ? "estandar" : "grande";
     raiz.dataset.tema = estado.contraste ? "contraste" : "estandar";
@@ -83,7 +91,7 @@
     `Precio: ${dineroVoz(p.precio)}.`;
 
   // Navegación por hash, para que funcione el botón Atrás del teléfono
-  const vista = () => (location.hash.replace("#", "") || "bienvenida");
+  const vista = () => mesaNueva ? "cambio" : (location.hash.replace("#", "") || "bienvenida");
   function ir(v) { if (vista() === v) pintar(); else location.hash = v; }
   window.addEventListener("hashchange", () => { speechSynthesis && speechSynthesis.cancel(); estado.hablando = null; pintar(); window.scrollTo(0, 0); });
 
@@ -127,6 +135,28 @@
       <a class="boton" href="#pedido">${ic("pedido")}Ver pedido</a>
     </footer>` : "";
 
+  // Cambio de mesa
+  const otrosEnMesa = () => C.situacion().cuentas.filter(c => c.abierta && c.id !== cuenta.id && c.mesa === mesa && c.pedidos.length);
+  const textoRuta = () => cuenta.ruta.length > 1 ? `Antes: Mesa ${cuenta.ruta[cuenta.ruta.length - 2]}` : "";
+  const franjaPedido = () => {
+    if (!cuenta.pedidos.length) return "";
+    const p = cuenta.pedidos[cuenta.pedidos.length - 1];
+    return `<div class="caja"><div class="fila"><div><strong>Pedido ${p.codigo}</strong><p class="nota">${p.estado} · Mesa ${mesa}</p></div>
+      <a class="boton secundario" href="#confirmado">Ver</a></div></div>`;
+  };
+  function ponerMesa(m) {
+    mesa = m;
+    const u = new URL(location.href); u.searchParams.set("mesa", m);
+    history.replaceState(null, "", u);   // al recargar no se vuelve a preguntar
+  }
+  function mudarse(a) {
+    const otros = estado.conOtros ? otrosEnMesa() : [];
+    mesaNueva = null; estado.conOtros = false; estado.mudado = true;
+    ponerMesa(a);
+    [cuenta, ...otros].forEach(c => C.mudar(c.id, a, "cliente"));
+    ir("confirmado"); window.scrollTo(0, 0);
+  }
+
   // Vistas
   const vistas = {
     bienvenida: () => `
@@ -148,6 +178,7 @@
         <main id="principal" class="contenido">
           ${selector()}
           <div class="opciones-extra">${botonContraste()}</div>
+          ${franjaPedido()}
           ${estado.modo !== "facil" ? `<div class="filtros" role="group" aria-label="Filtrar por dieta">
             ${D.filtros.map(f => `<button class="chip" data-filtro="${f.id}" aria-pressed="${estado.filtros.has(f.id)}">${ic(f.icono)}${f.texto}</button>`).join("")}
           </div>` : ""}
@@ -171,18 +202,47 @@
       </main></div>`,
 
     confirmado: () => {
-      const u = JSON.parse(localStorage.getItem("mesa360-ultimo-" + mesa) || "null");
+      const ps = [...cuenta.pedidos].reverse();
+      if (!ps.length) return vistas.pedido();
+      const servido = ps.every(p => p.estado === "Entregado");
       return `<div class="pantalla">${barraSuperior()}
       <main id="principal" class="contenido centrado">
-        <div class="exito">${ic("check")}</div>
-        <h1>¡Pedido enviado a la cocina!</h1>
-        <p class="secundario">Te lo llevamos a la Mesa ${mesa} en unos 20 minutos.</p>
-        ${u ? `<div class="caja" style="text-align:left">${u.items.map(i => `<div class="fila"><span>${i.q} × ${i.nombre}</span><span>${dinero(i.subtotal)}</span></div>`).join("")}
-          <div class="fila"><h3>Total</h3><h3>${dinero(u.total)}</h3></div></div>
-          <p class="acento"><strong>Código de pedido: ${u.codigo}</strong></p>` : ""}
+        <div class="exito">${ic(estado.mudado ? "cambio" : "check")}</div>
+        <h1>${estado.mudado ? `¡Listo! Ahora estás en la Mesa ${mesa}` : servido ? "Tu cuenta" : "¡Pedido enviado a la cocina!"}</h1>
+        <p class="secundario">${servido ? `Tu cuenta está en la Mesa ${mesa}.` : estado.mudado ? "Tu pedido y tu cuenta se vinieron contigo. No tienes que volver a pedir." : `Te lo llevamos a la Mesa ${mesa} en unos 20 minutos.`}</p>
+        ${C.porEnviar() ? `<p class="caja" role="status"><strong>Avisando a la cocina…</strong> Si no tienes internet, dile al mesero.</p>` : ""}
+        ${textoRuta() ? `<p class="nota">${textoRuta()}</p>` : ""}
+        ${ps.map(p => `<div class="caja" style="text-align:left"><div class="fila"><h3>Pedido ${p.codigo}</h3><strong class="acento">${p.estado}</strong></div>
+          ${p.items.map(i => `<div class="fila"><span>${i.q} × ${i.nombre}</span><span>${dinero(i.subtotal)}</span></div>`).join("")}</div>`).join("")}
+        <div class="caja"><div class="fila"><h3>Total de tu cuenta</h3><h3>${dinero(ps.reduce((t, p) => t + p.total, 0))}</h3></div></div>
+        <a class="boton secundario ancho" href="#mesas">${ic("cambio")}Me cambié de mesa</a>
         <a class="boton ancho" href="#menu">${ic("atras")}Volver al menú</a>
       </main></div>`;
     },
+
+    // Escaneó el QR de otra mesa con un pedido abierto
+    cambio: () => {
+      const otros = otrosEnMesa().length, facil = estado.modo === "facil";
+      return `<main id="principal" class="pantalla"><div class="contenido centrado">
+        <h1>¿Te cambiaste de mesa?</h1>
+        <div class="ruta" role="img" aria-label="De la Mesa ${mesa} a la Mesa ${mesaNueva}"><span>${mesa}</span>${ic("flecha")}<span class="nueva">${mesaNueva}</span></div>
+        <p>${facil ? `Tu comida irá a la Mesa ${mesaNueva}.` : `Tu pedido está en la Mesa ${mesa} y acabas de escanear la Mesa ${mesaNueva}. Si te cambiaste, tu pedido y tu cuenta se van contigo.`}</p>
+        ${otros ? `<button class="boton secundario ancho" data-accion="con-otros" role="checkbox" aria-checked="${estado.conOtros}">${ic(estado.conOtros ? "check" : "mas")}${otros === 1 ? "Mover también el otro pedido" : `Mover también los otros ${otros} pedidos`} de la Mesa ${mesa}</button>` : ""}
+        <button class="boton ancho" data-mudar="${mesaNueva}">${ic("check")}Sí, me cambié a la Mesa ${mesaNueva}</button>
+        <button class="boton secundario ancho" data-accion="quedarse">No, sigo en la Mesa ${mesa}</button>
+        <button class="boton secundario ancho" data-escuchar="cambio" aria-pressed="${estado.hablando === "cambio"}">${ic(estado.hablando === "cambio" ? "detener" : "escuchar")}Escuchar</button>
+        <button class="enlace" data-accion="cuenta-nueva">Es otra visita: empezar una cuenta nueva</button>
+      </div></main>`;
+    },
+
+    // Lo mismo sin escanear, para quien no puede usar la cámara
+    mesas: () => `<div class="pantalla">${barraSuperior()}
+      <main id="principal" class="contenido">
+        <h1>¿A qué mesa te cambiaste?</h1>
+        <p class="secundario">Mira el número de tu mesa nueva y tócalo aquí. También puedes escanear su QR.</p>
+        <div class="mesas">${D.mesas.filter(m => m !== mesa).map(m => `<button class="boton secundario" data-elegir="${m}">Mesa ${m}</button>`).join("")}</div>
+        <a class="boton ancho" href="#confirmado">${ic("atras")}Sigo en la Mesa ${mesa}</a>
+      </main></div>`,
 
     mesero: () => `<main id="principal" class="pantalla pantalla-alerta"><div class="contenido centrado" style="gap:var(--espacio-lg)">
         ${ic("mesero")}
@@ -198,12 +258,8 @@
     aplicarModo();
     const v = vistas[vista()] ? vista() : "bienvenida";
     app.innerHTML = vistas[v]();
-    document.title = "MESA360 · " + ({ bienvenida: "Bienvenida", menu: "Menú", pedido: "Tu pedido", confirmado: "Pedido enviado", mesero: "Mesero en camino" }[v]);
+    document.title = "MESA360 · " + ({ bienvenida: "Bienvenida", menu: "Menú", pedido: "Tu pedido", confirmado: "Tu cuenta", cambio: "Cambio de mesa", mesas: "Cambio de mesa", mesero: "Mesero en camino" }[v]);
   }
-
-  // Registro local de pedidos y llamados para el panel (mismo navegador)
-  const leer = k => JSON.parse(localStorage.getItem(k) || "[]");
-  function registrar(k, obj) { const l = leer(k); l.unshift(obj); localStorage.setItem(k, JSON.stringify(l.slice(0, 50))); }
 
   app.addEventListener("click", e => {
     const b = e.target.closest("button, a"); if (!b) return;
@@ -214,23 +270,44 @@
     if (d.quitar) { estado.pedido[d.quitar] = Math.max(0, (estado.pedido[d.quitar] || 0) - 1); guardarPedido(); pintar(); return; }
     if (d.escuchar) {
       let t;
-      if (d.escuchar === "intro") t = `Bienvenido a ${D.restaurante}. Estás en la mesa ${mesa}. Elige cómo ver el menú: Estándar, Letra grande o Lectura fácil. En cada plato hay un botón Escuchar. Con el botón rojo Mesero puedes llamar al personal sin hablar.`;
+      if (d.escuchar === "intro") t = `Bienvenido a ${D.restaurante}. Estás en la mesa ${mesa}. Elige cómo ver el menú: Estándar, Letra grande o Lectura fácil. En cada plato hay un botón Escuchar. Con el botón Mesero puedes llamar al personal sin hablar.`;
+      else if (d.escuchar === "cambio") t = `¿Te cambiaste de mesa? Tu pedido está en la mesa ${mesa} y escaneaste la mesa ${mesaNueva}. Si te cambiaste, toca el botón Sí. Tu comida irá a la mesa ${mesaNueva} y no tienes que volver a pedir.`;
       else if (d.escuchar === "resumen") t = "Tu pedido: " + items().map(([id, q]) => `${q} ${plato(id).nombre}`).join(", ") + `. Total: ${dineroVoz(total())}.`;
       else t = textoPlato(plato(d.escuchar));
       hablar(t, d.escuchar); return;
     }
     if (d.accion === "contraste") { estado.contraste = !estado.contraste; guardarPreferencias(); pintar(); return; }
-    if (d.accion === "mesero") { registrar("mesa360-llamados", { mesa, hora: Date.now(), modo: estado.modo }); ir("mesero"); return; }
-    if (d.accion === "cancelar-mesero") { localStorage.setItem("mesa360-llamados", JSON.stringify(leer("mesa360-llamados").filter(l => l.mesa !== mesa))); ir("menu"); avisar("Llamado cancelado"); return; }
+    if (d.mudar) { mudarse(d.mudar); return; }
+    if (d.elegir) { mesaNueva = d.elegir; pintar(); window.scrollTo(0, 0); return; }
+    if (d.accion === "con-otros") { estado.conOtros = !estado.conOtros; pintar(); return; }
+    if (d.accion === "quedarse") { mesaNueva = null; estado.conOtros = false; ponerMesa(mesa); ir("menu"); avisar("Sigues en la Mesa " + mesa); return; }
+    if (d.accion === "cuenta-nueva") { const m = mesaNueva; mesaNueva = null; cuenta = C.abrir(m); estado.pedido = {}; estado.mudado = false; ponerMesa(m); ir("bienvenida"); return; }
+    if (d.accion === "mesero") { C.llamar(cuenta.id, mesa, estado.modo); ir("mesero"); return; }
+    if (d.accion === "cancelar-mesero") { C.situacion().llamados.filter(l => l.cuenta.id === cuenta.id).forEach(l => C.atender(l.id)); ir("menu"); avisar("Llamado cancelado"); return; }
     if (d.accion === "confirmar") {
-      const lista = items().map(([id, q]) => ({ nombre: plato(id).nombre, q, subtotal: plato(id).precio * q }));
-      const codigo = "B-" + String(Math.floor(100 + Math.random() * 900));
-      const registro = { codigo, mesa, items: lista, total: total(), hora: Date.now(), estado: "Recibido", modo: estado.modo };
-      registrar("mesa360-pedidos", registro);
-      localStorage.setItem("mesa360-ultimo-" + mesa, JSON.stringify(registro));
-      estado.pedido = {}; guardarPedido(); ir("confirmado");
+      if (!C.propia()) cuenta = C.abrir(mesa);   // la cuenta anterior ya se cobró
+      C.pedir(cuenta.id, mesa, estado.modo, items().map(([id, q]) => ({ id, q })));
+      C.escuchar();
+      estado.pedido = {}; estado.mudado = false; guardarPedido(); ir("confirmado");
     }
   });
+
+  // Cambió algo en la cocina, en otro celular o en otra pestaña
+  const resumen = c => c.mesa + c.pedidos.map(p => p.codigo + p.estado).join();
+  C.alCambiar(() => {
+    const antes = cuenta, c = C.propia();
+    if (!c || c.id !== cuenta.id) {
+      if (cuenta.pedidos.length) { cuenta = C.abrir(mesa); mesaNueva = null; estado.mudado = false; guardarPedido(); avisar("Tu cuenta se cerró. ¡Gracias por venir!"); if (["confirmado", "mesas"].includes(vista())) ir("menu"); else pintar(); }
+      return;
+    }
+    cuenta = c;
+    if (c.pedidos.length && c.mesa !== mesa) {
+      if (mesaNueva === c.mesa) mesaNueva = null;
+      ponerMesa(c.mesa); avisar("Tu pedido ahora va a la Mesa " + c.mesa);
+    }
+    if (resumen(antes) !== resumen(c) || vista() === "confirmado") pintar();
+  });
+  if (cuenta.pedidos.length) C.escuchar();
 
   if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
   pintar();
